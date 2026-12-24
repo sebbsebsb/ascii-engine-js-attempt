@@ -10,7 +10,7 @@ function createHurt(number, health) {
   const spawner = new Spawner(game);
   spawner.spawn(0, 0, 'start', number);
   game.player.health = health;
-  const openMeds = () => game.press('e', 'd', 'd', 'd', 'd', 'd');
+  const openMeds = () => game.press('e', 'd', 'd', 'd', 'd', 'd', 'd');
   const countMeds = () => game.invArr.filter(item => item instanceof Healing).length;
   return {...game, spawner, openMeds, countMeds};
 }

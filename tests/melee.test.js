@@ -153,7 +153,8 @@ test('the turtle blocks while it does other things, until its defense is broken'
 test('every style can be fought and every zombie has one', () => {
   assert.equal(Object.keys(FIGHT_STYLES).length, 9);
   const {entitiesArray, player} = createZombies([0, 0, '1'], [0, 0, '3'], [0, 0, '4']);
-  for (const zombie of entitiesArray) assert.equal(zombie.fightStyle, FIGHT_STYLES.wildDog);
+  const {wildDog, largeSpider} = FIGHT_STYLES;
+  assert.deepEqual(entitiesArray.map(zombie => zombie.fightStyle), [wildDog, largeSpider, largeSpider]);
   for (const fightStyle of Object.values(FIGHT_STYLES)) {
     const combat = new Combat({name: 'TEST', health: 10, maxHealth: 10, fightStyle, hurt(n) { this.health -= n; }}, player);
     for (let i = 0; i < 2000 && !combat.isOver; i++) {
@@ -189,9 +190,9 @@ test('you can use a bandage and switch weapons during a fight', () => {
   assert.equal(player.melee.type, 'brick', 'the first one is equipped');
   press('x');
   player.health = 10;
-  press('e', 'd', 'd', 'd', 'd', 'd', 'Enter');
+  press('e', 'd', 'd', 'd', 'd', 'd', 'd', 'Enter');
   assert.equal(player.health, 85);
-  press('d', 's', 'Enter', 'Escape');
+  press('a', 'a', 'a', 'a', 's', 'Enter', 'Escape');
   assert.equal(toggle.gameState, 'combat');
   assert.equal(toggle.combat.weapon, MELEE_WEAPONS.knife);
   assert.ok(player.objectEquipped, 'you keep your gun');

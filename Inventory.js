@@ -8,12 +8,12 @@ import Silencer from "./Silencer.js";
 
 const TABS = [
   {name: 'ALL', filter: () => true},
-  {name: 'GUNS', filter: item => item instanceof Gun},
+  {name: 'RANGED', filter: item => item instanceof Gun},
+  {name: 'MELEE', filter: item => item instanceof MeleeWeapon},
   {name: 'MAGS', filter: item => item instanceof Mag},
   {name: 'BULLETS', filter: item => item instanceof Bullets},
   {name: 'MODS', filter: item => item instanceof Silencer},
-  {name: 'MEDS', filter: item => item instanceof Healing},
-  {name: 'MELEE', filter: item => item instanceof MeleeWeapon}
+  {name: 'MEDS', filter: item => item instanceof Healing}
 ];
 
 export default class Inventory{

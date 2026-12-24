@@ -2,21 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from './helpers.js';
 
-test('a and d switch between all, guns, mags, bullets, mods, meds and melee, and stop at the ends', () => {
+test('a and d switch between all, ranged, melee, mags, bullets, mods and meds, and stop at the ends', () => {
   const {press, inventory, gun, spareMag, bullets} = createGame();
   const {menu} = inventory;
   press('e');
   assert.deepEqual(menu.options, [spareMag, gun, bullets]);
   for (const [key, tab, options] of [
     ['a', 'ALL', [spareMag, gun, bullets]],
-    ['d', 'GUNS', [gun]],
+    ['d', 'RANGED', [gun]],
+    ['d', 'MELEE', []],
     ['ArrowRight', 'MAGS', [spareMag]], // not the one in the gun
     ['d', 'BULLETS', [bullets]],
     ['d', 'MODS', []],
     ['d', 'MEDS', []],
-    ['d', 'MELEE', []],
-    ['d', 'MELEE', []],
-    ['ArrowLeft', 'MEDS', []]
+    ['d', 'MEDS', []],
+    ['ArrowLeft', 'MODS', []]
   ]) {
     press(key);
     assert.equal(menu.tab.name, tab);
@@ -36,14 +36,14 @@ test('the tab stays open when you come back from an item, but not when you reope
   press('e', 'd', 'Enter');
   assert.equal(toggle.currentMenu, gun.menu);
   press('Escape');
-  assert.equal(inventory.menu.tab.name, 'GUNS');
+  assert.equal(inventory.menu.tab.name, 'RANGED');
   press('Escape', 'e');
   assert.equal(inventory.menu.tab.name, 'ALL');
 });
 
 test('scrapping a mag goes back to the mags tab, which can be empty', () => {
   const {press, inventory, toggle} = createGame();
-  press('e', 'd', 'd', 'Enter', 's', 'Enter');
+  press('e', 'd', 'd', 'd', 'Enter', 's', 'Enter');
   assert.equal(toggle.currentMenu, inventory.menu);
   assert.equal(inventory.menu.tab.name, 'MAGS');
   assert.match(inventory.menu.render(33), /NOTHING HERE[^]*MAG SCRAPPED/);

@@ -83,7 +83,7 @@ test('the gun menu says when you have no silencer', () => {
 
 test('selecting a silencer puts it on the gun you hold', () => {
   const {press, gun, silencer, inventory} = createSilenced();
-  press('e', 'd', 'd', 'd', 'd', 'Enter');
+  press('e', 'd', 'd', 'd', 'd', 'd', 'Enter');
   assert.equal(gun.silencer, silencer);
   gun.silencer = null;
   gun.equipUnequip();

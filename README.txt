@@ -8,7 +8,7 @@ f: pick up item
 esc or tilde (~): open menu
 e: open inventory
 r (when dead): restart from the beginning, your saves are kept
-a and d (in the inventory): switch between all, guns, mags, bullets, mods, meds and melee
+a and d (in the inventory): switch between all, ranged, melee, mags, bullets, mods and meds
 
 FIGHTING:
 a fight starts when a zombie or cow is on your tile, one at a time. next to you it can still be shot
