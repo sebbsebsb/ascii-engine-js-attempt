@@ -79,7 +79,7 @@ export default class AudioManager {
     this.hordeHeard = new Audio('./Sounds/ZombieHeardthat2.mp3');
     this.hordeHeard.volume = 0.5;
     
-    this.pickup = new Audio('./Sounds/item1.wav');
+    this.pickup = new Audio('./Sounds/item1.mp3');
     this.pickup.volume = 0.4;
     
     this.teleport = new Audio('./Sounds/tonehi.wav');
