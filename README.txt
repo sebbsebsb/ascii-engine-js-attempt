@@ -6,7 +6,8 @@ shift + r: reload
 shift + v: vats, pick your target (sniper only)
 f: pick up item
 esc or tilde (~): open menu
-e: open invetnory
+e: open inventory
+a and d (in the inventory): switch between all, guns, mags and bullets
 
 1: debug mode
 v: freecam

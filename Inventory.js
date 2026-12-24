@@ -1,11 +1,20 @@
-import Menu from "./Menu.js";
+import TabMenu from "./TabMenu.js";
 import Bullets from "./Bullets.js";
+import Gun from "./Gun.js";
+import Mag from "./Mag.js";
+
+const TABS = [
+  {name: 'ALL', filter: () => true},
+  {name: 'GUNS', filter: item => item instanceof Gun},
+  {name: 'MAGS', filter: item => item instanceof Mag},
+  {name: 'BULLETS', filter: item => item instanceof Bullets}
+];
 
 export default class Inventory{
   constructor(invArr, audio) {
     this.invArr = invArr;
     this.audio = audio;
-    this.menu = new Menu('INVENTORY', () => this.getAvailableItems(), this.handleOptionSelect.bind(this), this.audio);
+    this.menu = new TabMenu('INVENTORY', TABS, () => this.getAvailableItems(), this.handleOptionSelect.bind(this), this.audio);
   }
   handleOptionSelect(option) {
     if (option) return option.select();

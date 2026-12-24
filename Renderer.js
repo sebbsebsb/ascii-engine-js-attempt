@@ -9,6 +9,7 @@ const CONTROLS = [
   ['SHIFT + V', 'VATS (SNIPER)'],
   ['F', 'PICK UP ITEM'],
   ['E', 'INVENTORY'],
+  ['A / D IN INVENTORY', 'SWITCH TABS'],
   ['ESC / TILDE (~)', 'MAIN MENU / BACK'],
   ['ENTER / SPACE', 'SELECT IN MENU'],
   ['V', 'FREECAM'],

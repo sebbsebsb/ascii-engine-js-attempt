@@ -146,6 +146,7 @@ export default class KeyHandler {
         break;
         
       case 'e':
+        this.inventory.menu.openTab(0);
         this.openInventory();
         break;
         
@@ -283,6 +284,17 @@ export default class KeyHandler {
       case 's':
       case 'ArrowDown':
         menu.navigate(1);
+        break;
+              
+      // SWITCH TABS, only the inventory has them
+      case 'a':
+      case 'ArrowLeft':
+        menu.switchTab?.(-1);
+        break;
+              
+      case 'd':
+      case 'ArrowRight':
+        menu.switchTab?.(1);
         break;
               
       // SELECT

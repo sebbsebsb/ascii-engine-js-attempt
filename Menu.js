@@ -29,6 +29,11 @@ export default class Menu {
     if (this.selected >= this.options.length) this.selected = 0;
   }
 
+  // what goes above the options
+  renderHeader(SIZE) {
+    return txt(this.title, '\u2550', SIZE);
+  }
+
   render(SIZE) {
     // the list may have gotten shorter since the last time
     const options = this.options;
@@ -40,7 +45,7 @@ export default class Menu {
     const end = Math.min(start + MAX_VISIBLE, options.length);
     
     let output = '';
-    output += txt(this.title, '\u2550', SIZE);
+    output += this.renderHeader(SIZE);
     
     if (start > 0) output += txt('...', ' ', SIZE);
     for (let i = start; i < end; i++) {
