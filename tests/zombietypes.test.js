@@ -25,7 +25,7 @@ test('normal zombies die in one 9mm hit, the other two take two', () => {
   }
 });
 
-test('apart from that they are the same as a normal zombie', () => {
+test('apart from their health and hearing they are the same as a normal zombie', () => {
   const [normal, tough, hunter] = ['1', '3', '4'].map(number => createWith(number, 2, 0).zombie);
   for (const zombie of [tough, hunter]) {
     assert.deepEqual([zombie.damage, zombie.reach], [normal.damage, normal.reach]);
@@ -34,21 +34,21 @@ test('apart from that they are the same as a normal zombie', () => {
       assert.equal(zombie.render(), normal.render());
     }
   }
-  assert.equal(tough.hearingRange, normal.hearingRange);
 });
 
-test('only the hunter hears a shot from the other side of the map', () => {
-  for (const [number, hears] of [['1', false], ['3', false], ['4', true]]) {
-    const {zombie, glob, entityHandler} = createWith(number, 500, 500);
-    glob.update({x: -500, y: -500});
-    entityHandler.makeNoise(glob);
-    assert.equal(zombie.investigating !== null, hears, zombie.name);
+test('each type hears the same shot from a different distance', () => {
+  for (const [number, tiles] of [['1', 40], ['3', 20], ['4', 160]]) {
+    for (const [x, hears] of [[tiles, true], [tiles + 1, false]]) {
+      const {zombie, glob, entityHandler} = createWith(number, x, 0);
+      entityHandler.makeNoise(glob, 40);
+      assert.equal(zombie.investigating !== null, hears, `${zombie.name} from ${x} tiles`);
+    }
   }
 });
 
 test('the hunter remembers the shot long enough to get there', () => {
   const {zombie, glob} = createWith('4', 500, 500);
-  zombie.hear(new Vector(-500, -500));
+  zombie.hear(new Vector(-500, -500), 250);
   glob.update({x: -500, y: 500}); // far from the way there
   for (let i = 0; i < 3000 && zombie.investigating; i++) zombie.decideMove();
   assert.ok(zombie.loc.distMax(new Vector(-500, -500)) <= 1);
@@ -57,7 +57,7 @@ test('the hunter remembers the shot long enough to get there', () => {
 test('the new zombies are saved with what they heard', () => {
   for (const number of ['3', '4']) {
     const {storage, zombie, entitiesArray} = createWith(number, 30, 0);
-    zombie.hear(new Vector(1, 2));
+    zombie.hear(new Vector(1, 2), 80);
     zombie.hurt(10);
     storage.save('TEST');
     entitiesArray.length = 0;
@@ -73,7 +73,7 @@ const heardSounds = ({audio}) => audio.played.filter(name => name.startsWith('pl
 
 test('only zombies that were not alert yet count for the sound, whatever type they are', () => {
   for (const number of ['1', '3', '4']) {
-    const {zombie, press, audio} = createWith(number, 30, 0);
+    const {zombie, press, audio} = createWith(number, 15, 0);
     zombie.decideMove = () => {};
     press('E', 'F', 'F');
     assert.deepEqual(heardSounds({audio}), ['playZombieHeard 1'], 'only the first shot');

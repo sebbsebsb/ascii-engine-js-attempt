@@ -36,7 +36,7 @@ export default class Entity {
   }
   // called when there is a loud noise, returns true if it heard it.
   // does nothing unless the entity type cares
-  hear(location) {
+  hear(location, loudness) {
     return false;
   }
   // shown when aiming at it, each type has its own

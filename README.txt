@@ -7,7 +7,11 @@ shift + v: vats, pick your target (sniper only)
 f: pick up item
 esc or tilde (~): open menu
 e: open inventory
-a and d (in the inventory): switch between all, guns, mags and bullets
+a and d (in the inventory): switch between all, guns, mags, bullets and mods
+
+NOISE:
+louder guns are heard from further away, and some zombies hear better than others
+a silencer makes a gun much quieter until it breaks, put it on in the gun's menu
 
 1: debug mode
 v: freecam

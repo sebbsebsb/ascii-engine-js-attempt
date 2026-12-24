@@ -26,11 +26,12 @@ export default class EntityHandler{
       }
     }
   }
+  // loudness is how many tiles away a normal zombie hears it.
   // returns who heard it and wasn't already alert
-  makeNoise(loc) {
+  makeNoise(loc, loudness) {
     return this.entitiesArray.filter(entity => {
       const wasAlert = entity.isAlert;
-      return entity.health > 0 && entity.hear(loc) && !wasAlert;
+      return entity.health > 0 && entity.hear(loc, loudness) && !wasAlert;
     });
   }
   // everyone on their way to a noise close to loc, nearest first

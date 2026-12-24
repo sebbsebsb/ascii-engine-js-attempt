@@ -52,7 +52,6 @@ export default class AudioManager {
       new Audio('./Sounds/gunshotSound9mm3.mp3'),
       new Audio('./Sounds/gunshotSound9mm4.mp3'),
     ];
-    this.gunshotSounds9mm.forEach(sound => sound.volume = 0.5);
     
     this.reloadSounds9mm = [
       new Audio('./Sounds/ejectSound9mm1.mp3'),
@@ -147,13 +146,14 @@ export default class AudioManager {
     sound.currentTime = 0;
     sound.play();
   }
-  playGunshot(gunType) {
+  playGunshot(gunType, isSilenced) {
+    const volume = isSilenced ? 0.1 : 0.5;
     switch (gunType) {
       case '9mm':
-        this.play9mmGunshot();
+        this.play9mmGunshot(1, volume);
         break;
       case '.308':
-        this.play9mmGunshot(0.6); // the same sound but deeper, until it has its own
+        this.play9mmGunshot(0.6, volume); // the same sound but deeper, until it has its own
         break;
       
       default:
@@ -197,11 +197,12 @@ export default class AudioManager {
         break;
     }
   }
-  play9mmGunshot(speed = 1) {
+  play9mmGunshot(speed, volume) {
     const index = getRand(0, this.gunshotSounds9mm.length - 1);
     const sound = this.gunshotSounds9mm[index];
     sound.preservesPitch = false;
     sound.playbackRate = speed;
+    sound.volume = volume;
     sound.currentTime = 0;
     sound.play();
   }

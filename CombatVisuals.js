@@ -74,6 +74,9 @@ export default class CombatVisuals {
   jammed() {
     this.printWordsOnScreen('JAMMED');
   }
+  silencerBroke() {
+    this.printWordsOnScreen('SILENCER BROKE');
+  }
   noVats() {
     this.printWordsOnScreen('NO VATS');
   }

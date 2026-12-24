@@ -193,14 +193,17 @@ export default class KeyHandler {
   // shoots the nearest target if none is given
   fireGun(target) {
     const gun = this.player.objectEquipped;
+    const noise = gun.getNoise(); // before the shot, which can break the silencer
+    const hadSilencer = gun.silencer !== null;
     if (gun.fire()) {
       this.audio.playCasing(this.floors.get(this.glob.toString()));
-      const newListeners = this.entityHandler.makeNoise(this.glob);
+      const newListeners = this.entityHandler.makeNoise(this.glob, noise);
       const hit = this.entityHandler.shoot(this.glob, gun, target);
       if (hit) this.toggle.startFlash(hit.health <= 0);
       // the ones that just got shot dead don't count
       const alerted = newListeners.filter(entity => entity.health > 0);
       if (alerted.length) this.audio.playZombieHeard(alerted.length);
+      if (hadSilencer && !gun.silencer) this.combatVisuals.silencerBroke();
     } else if (gun.jammed) {
       this.combatVisuals.jammed();
     } else {

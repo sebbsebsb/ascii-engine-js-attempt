@@ -14,8 +14,9 @@ export default class Zombie extends Entity {
   get name() {
     return 'ZOMBIE';
   }
-  get hearingRange() {
-    return 40; // tiles
+  // how well it hears, 2 is from twice as far away as a normal zombie
+  get hearing() {
+    return 1;
   }
   get noiseMemory() {
     return 100; // turns before it gives up looking for a noise
@@ -32,8 +33,8 @@ export default class Zombie extends Entity {
     }
   }
   
-  hear(location) {
-    if (this.loc.distMax(location) > this.hearingRange) return false;
+  hear(location, loudness) {
+    if (this.loc.distMax(location) > loudness * this.hearing) return false;
     
     this.investigating = {loc: location.clone(), turnsLeft: this.noiseMemory, isNoise: true};
     this.routeMap = null;

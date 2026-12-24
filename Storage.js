@@ -6,10 +6,11 @@ import HunterZombie from './HunterZombie.js';
 import Mag from './Mag.js';
 import Bullets from './Bullets.js';
 import Gun from './Gun.js';
+import Silencer from './Silencer.js';
 
 const SAVE_PREFIX = 'ascii-engine-save:'; // every save has its own key: this and a number
 const OLD_SAVE_KEY = 'ascii-engine-save'; // from when there was only one save
-const SAVE_VERSION = 5; // raise this when the save format changes, and convert older saves in upgrade()
+const SAVE_VERSION = 6; // raise this when the save format changes, and convert older saves in upgrade()
 const OLD_POSITION_KEY = 'glob'; // even older saves only had the player's position
 
 // like 2026-12-24 10:30, in local time
@@ -152,6 +153,18 @@ export default class Storage {
       const entities = state.entities?.map(saved => saved.kind === 'entity' ? {...saved, kind: 'cow'} : saved);
       state = {...state, version: 5, entities};
     }
+    // version 5 had no silencers, and every gun was as loud as the 9mm
+    if (state?.version === 5) {
+      const addNoise = item => item.kind === 'gun'
+        ? {...item, loudness: item.name === 'REMINGTON 700' ? 80 : 40, silencerIndex: -1}
+        : item;
+      state = {
+        ...state,
+        version: 6,
+        inventory: state.inventory?.map(addNoise),
+        groundItems: state.groundItems?.map(([key, item]) => [key, addNoise(item)])
+      };
+    }
     return state;
   }
   // older saves could be outside of where the world border is now
@@ -205,15 +218,20 @@ export default class Storage {
       const {type, amount} = item;
       return {kind: 'bullets', type, amount};
     }
+    if (item instanceof Silencer) {
+      const {maxShots, shotsLeft} = item;
+      return {kind: 'silencer', maxShots, shotsLeft};
+    }
     if (item instanceof Gun) {
-      const {name, damage, range, accuracy, reliability, hasVats, magType, reloadTime} = item;
+      const {name, damage, range, accuracy, reliability, loudness, hasVats, magType, reloadTime} = item;
       const {bulletInChamber, jammed, equipped} = item;
       const magIndex = this.invArr.indexOf(item.mag); // -1 if there is no mag
       const mag = item.mag && magIndex === -1 ? this.packItem(item.mag) : null; // guns on the ground keep their mag
       return {
         kind: 'gun',
-        name, damage, range, accuracy, reliability, hasVats, magType, reloadTime,
-        bulletInChamber, jammed, equipped, magIndex, mag
+        name, damage, range, accuracy, reliability, loudness, hasVats, magType, reloadTime,
+        bulletInChamber, jammed, equipped, magIndex, mag,
+        silencerIndex: this.invArr.indexOf(item.silencer) // -1 if there is none
       };
     }
     throw new Error(`can't save item type: ${item.constructor.name}`);
@@ -261,9 +279,11 @@ export default class Storage {
     
     savedItems.forEach(saved => this.unpackItem(this.invArr, saved));
     
-    // put mags back in their guns once every item exists
+    // put mags and silencers back on their guns once every item exists
     savedItems.forEach((saved, i) => {
-      if (saved.kind === 'gun') this.invArr[i].mag = this.invArr[saved.magIndex] ?? null;
+      if (saved.kind !== 'gun') return;
+      this.invArr[i].mag = this.invArr[saved.magIndex] ?? null;
+      this.invArr[i].silencer = this.invArr[saved.silencerIndex] ?? null;
     });
   }
   // new items add themselves to invArr, and an equipped gun equips itself
@@ -273,6 +293,8 @@ export default class Storage {
         return new Mag(invArr, this.itemConfig, saved.type, saved.maxBullets, saved.bulletsLeft);
       case 'bullets':
         return new Bullets(invArr, this.itemConfig, saved.type, saved.amount);
+      case 'silencer':
+        return new Silencer(invArr, this.itemConfig, saved.maxShots, saved.shotsLeft);
       case 'gun': {
         const mag = saved.mag ? this.unpackItem([], saved.mag) : null;
         return new Gun(invArr, this.itemConfig, saved, {...saved, mag});

@@ -1,6 +1,7 @@
 import InventoryItem from "./InventoryItem.js";
 import Mag from "./Mag.js";
 import Menu from "./Menu.js";
+import Silencer from "./Silencer.js";
 import { getRand } from "./utils.js";
 
 
@@ -9,8 +10,8 @@ export default class Gun extends InventoryItem{
   constructor(
     invArr,
     {player, audio, toggle},
-    {name, damage, range, accuracy, reliability, hasVats, magType, reloadTime},
-    {mag = null, bulletInChamber = false, jammed = false, equipped = false} = {}
+    {name, damage, range, accuracy, reliability, loudness, hasVats, magType, reloadTime},
+    {mag = null, silencer = null, bulletInChamber = false, jammed = false, equipped = false} = {}
   ) {
     super(invArr, player);
     this.audio = audio;
@@ -20,9 +21,11 @@ export default class Gun extends InventoryItem{
     this.range = range;
     this.accuracy = accuracy; // percent chance to hit a target in range
     this.reliability = reliability; // percent chance that a shot doesn't jam the gun
+    this.loudness = loudness; // how many tiles away a normal zombie hears it, without a silencer
     this.hasVats = hasVats; // if you can pick your target with it
     this.magType = magType;
     this.mag = mag;
+    this.silencer = silencer;
     this.bulletInChamber = bulletInChamber;
     this.jammed = jammed;
     this.equipped = equipped;
@@ -37,7 +40,8 @@ export default class Gun extends InventoryItem{
         this.equipped ? 'UNEQUIP' : 'EQUIP', 
         'INSTALL MAG', 
         'EJECT MAG', 
-        'EJECT BULLET'
+        'EJECT BULLET',
+        this.silencer ? 'REMOVE SILENCER' : 'INSTALL SILENCER'
       ], 
       this.handleOptionSelect.bind(this), 
       this.audio
@@ -50,7 +54,7 @@ export default class Gun extends InventoryItem{
   }
   // title of the gun's own menu, 66 characters at most
   getStats() {
-    return `${this.name} DAM:${this.damage} RAN:${this.range} ACC:${this.accuracy}% REL:${this.reliability}%${this.hasVats ? ' VATS' : ''}`;
+    return `${this.name} DAM:${this.damage} RAN:${this.range} ACC:${this.accuracy}% REL:${this.reliability}% NOISE:${this.getNoise()}${this.hasVats ? ' VATS' : ''}`;
   }
   
   // short lines for the right side panel, 18 characters at most
@@ -62,10 +66,15 @@ export default class Gun extends InventoryItem{
     else if (this.jammed) status = 'JAMMED: SHIFT + E';
     else if (this.bulletInChamber) status = 'BULLET IN CHAMBER';
     
-    return [this.getShortName(), ammo, status];
+    return [this.getShortName(), ammo, status, ...(this.silencer ? [this.silencer.getShortName()] : [])];
   }
   getShortName() {
     return this.name;
+  }
+  
+  // loudness of a shot with what is on the gun now
+  getNoise() {
+    return this.silencer ? this.silencer.muffle(this.loudness) : this.loudness;
   }
   
   // returns true if a shot was fired
@@ -76,7 +85,8 @@ export default class Gun extends InventoryItem{
     }
     if (this.mag && this.bulletInChamber && !this.jammed) {
       this.bulletInChamber = false;
-      this.audio.playGunshot(this.magType);
+      this.audio.playGunshot(this.magType, this.silencer !== null);
+      if (this.silencer && !this.silencer.use()) this.silencer = null;
       output = true; // gun fired a shot
       
       if (this.mag.loadBullet()) {
@@ -124,6 +134,11 @@ export default class Gun extends InventoryItem{
       return 'NO MAG IN THE GUN';
     } else if (option === 'EJECT BULLET') {
       return this.eject() ? 'BULLET IN CHAMBER' : 'EMPTY CHAMBER';
+    } else if (option === 'INSTALL SILENCER') {
+      return this.installSilencer();
+    } else if (option === 'REMOVE SILENCER') {
+      this.silencer = null;
+      return 'SILENCER REMOVED';
     }
   }
   equipUnequip() {
@@ -159,6 +174,19 @@ export default class Gun extends InventoryItem{
     );
     
     this.toggle.currentMenu = magMenu;
+  }
+  // asks which one, returns a message if there are none
+  installSilencer() {
+    const silencers = this.invArr.filter(item =>
+      item instanceof Silencer && !this.invArr.some(gun => gun.silencer === item)
+    );
+    if (!silencers.length) return 'NO SILENCERS';
+    
+    this.toggle.currentMenu = new Menu('SELECT SILENCER', silencers, silencer => {
+      this.silencer = silencer;
+      this.toggle.currentMenu = this.menu;
+      this.menu.message = 'SILENCER INSTALLED';
+    }, this.audio, this.menu);
   }
   // spare mags with bullets that fit this gun
   getValidMags() {

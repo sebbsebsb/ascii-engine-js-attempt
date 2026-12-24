@@ -120,7 +120,7 @@ test('everyone who heard the same shot shares one route map', () => {
   for (let i = 0; i < 100; i++) {
     entitiesArray.push(new zombie.constructor(10, new Vector(20 + i % 10, i % 20), colMap, glob, 10));
   }
-  entityHandler.makeNoise(glob);
+  entityHandler.makeNoise(glob, 40);
   glob.update({x: 300, y: 300});
   entityHandler.update();
   assert.equal(new Set(entitiesArray.map(entity => entity.routeMap)).size, 1);

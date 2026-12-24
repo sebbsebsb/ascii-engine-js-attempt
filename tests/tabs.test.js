@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from './helpers.js';
 
-test('a and d switch between all, guns, mags and bullets, and stop at the ends', () => {
+test('a and d switch between all, guns, mags, bullets and mods, and stop at the ends', () => {
   const {press, inventory, gun, spareMag, bullets} = createGame();
   const {menu} = inventory;
   press('e');
@@ -12,8 +12,9 @@ test('a and d switch between all, guns, mags and bullets, and stop at the ends',
     ['d', 'GUNS', [gun]],
     ['ArrowRight', 'MAGS', [spareMag]], // not the one in the gun
     ['d', 'BULLETS', [bullets]],
-    ['d', 'BULLETS', [bullets]],
-    ['ArrowLeft', 'MAGS', [spareMag]]
+    ['d', 'MODS', []],
+    ['d', 'MODS', []],
+    ['ArrowLeft', 'BULLETS', [bullets]]
   ]) {
     press(key);
     assert.equal(menu.tab.name, tab);
@@ -58,7 +59,7 @@ test('menus without tabs ignore a and d', () => {
 test('every line of the inventory has the same width', () => {
   const {press, inventory} = createGame();
   press('e');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const lines = inventory.menu.render(33).trimEnd().split('\n');
     assert.ok(lines.every(line => line.trimEnd().length <= 67));
     press('d');

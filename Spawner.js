@@ -6,6 +6,7 @@ import HunterZombie from './HunterZombie.js';
 import Mag from './Mag.js';
 import Bullets from './Bullets.js';
 import Gun from './Gun.js';
+import Silencer from './Silencer.js';
 
 // in the map spreadsheet the color of a cell is the type (floor, entity, item, start or portal)
 // and the number in it is one of the numbers below. portals can have any number, see Portals.js.
@@ -40,13 +41,15 @@ const ITEMS = {
   13: {kind: 'gun', type: '.308', mag: {size: 5, bullets: 5}},
   14: {kind: 'mag', type: '.308', size: 5, bullets: 5},
   15: {kind: 'mag', type: '.308', size: 5, bullets: 0},
-  16: {kind: 'bullets', type: '.308', bullets: 10}
+  16: {kind: 'bullets', type: '.308', bullets: 10},
+  17: {kind: 'silencer', shots: 20}
 };
 
-// stats of each gun, by ammo type. new ammo types also need sounds in AudioManager.js
+// stats of each gun, by ammo type. loudness is how many tiles away a normal zombie hears it.
+// new ammo types also need sounds in AudioManager.js
 const GUN_STATS = {
-  '9mm': {name: 'BERETTA M9', magType: '9mm', damage: 10, range: 5, accuracy: 95, reliability: 95, hasVats: false, reloadTime: 5},
-  '.308': {name: 'REMINGTON 700', magType: '.308', damage: 50, range: 15, accuracy: 98, reliability: 98, hasVats: true, reloadTime: 8}
+  '9mm': {name: 'BERETTA M9', magType: '9mm', damage: 10, range: 5, accuracy: 95, reliability: 95, loudness: 40, hasVats: false, reloadTime: 5},
+  '.308': {name: 'REMINGTON 700', magType: '.308', damage: 50, range: 15, accuracy: 98, reliability: 98, loudness: 80, hasVats: true, reloadTime: 8}
 };
 
 export default class Spawner {
@@ -122,6 +125,8 @@ export default class Spawner {
         return this.createMag(item);
       case 'bullets':
         return new Bullets([], this.itemConfig, item.type, item.bullets);
+      case 'silencer':
+        return new Silencer([], this.itemConfig, item.shots);
       default:
         throw new Error('unknown item number');
     }

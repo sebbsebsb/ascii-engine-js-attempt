@@ -2,12 +2,14 @@ import TabMenu from "./TabMenu.js";
 import Bullets from "./Bullets.js";
 import Gun from "./Gun.js";
 import Mag from "./Mag.js";
+import Silencer from "./Silencer.js";
 
 const TABS = [
   {name: 'ALL', filter: () => true},
   {name: 'GUNS', filter: item => item instanceof Gun},
   {name: 'MAGS', filter: item => item instanceof Mag},
-  {name: 'BULLETS', filter: item => item instanceof Bullets}
+  {name: 'BULLETS', filter: item => item instanceof Bullets},
+  {name: 'MODS', filter: item => item instanceof Silencer}
 ];
 
 export default class Inventory{
@@ -31,8 +33,8 @@ export default class Inventory{
   }
   getAvailableItems() {
     return this.invArr.filter(item => {
-      // Check if the item is not used in any gun's mag
-      return !this.invArr.some(gun => gun.mag === item);
+      // Check if the item is not on any gun
+      return !this.invArr.some(gun => gun.mag === item || gun.silencer === item);
     });
   }
 }

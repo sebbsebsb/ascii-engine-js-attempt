@@ -74,7 +74,7 @@ test('ground items, loose bullets and noises are kept', () => {
   groundItems.place('4,4', new Mag([], itemConfig, '9mm', 30, 0));
   groundItems.place('5,5', new Bullets([], itemConfig, '9mm', 9));
   bullets.amount = 3;
-  entitiesArray[1].hear(new Vector(190, 190));
+  entitiesArray[1].hear(new Vector(190, 190), 40);
   storage.save('TEST', SAVE_KEY);
   const saved = snapshot(storage);
   

@@ -69,7 +69,7 @@ export function createGame() {
   const gunMag = new Mag(invArr, itemConfig, '9mm', 12);
   const gun = new Gun(
     invArr, itemConfig,
-    {name: 'BERETTA M9', damage: 10, range: 5, accuracy: 100, reliability: 100, hasVats: false, magType: '9mm', reloadTime: 5},
+    {name: 'BERETTA M9', damage: 10, range: 5, accuracy: 100, reliability: 100, loudness: 40, hasVats: false, magType: '9mm', reloadTime: 5},
     {mag: gunMag, equipped: true}
   );
   const bullets = new Bullets(invArr, itemConfig, '9mm', 24);
