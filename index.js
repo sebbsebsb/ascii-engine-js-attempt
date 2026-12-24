@@ -140,7 +140,8 @@ function initThird() {
     items,
     groundItems,
     player,
-    vats
+    vats,
+    combatVisuals
   }); // renderer
   const keyHandler = new KeyHandler({
     glob, 

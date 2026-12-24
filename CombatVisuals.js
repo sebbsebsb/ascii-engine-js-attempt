@@ -1,5 +1,7 @@
 import Vector from "./Vector.js";
 
+const CIRCLE_LAYERS = 100; // more makes messy circles more solid
+
 
 export default class CombatVisuals {
   constructor(glob, effects) {
@@ -91,6 +93,16 @@ export default class CombatVisuals {
     this.printWordsOnScreen('CHAMBERED');
   }
 
+  // the tiles of a filled circle like the smoke, solid in the middle and messy at the edge
+  getMessyCircle(radius, target = this.glob) {
+    const tiles = new Set();
+    for (let layer = 0; layer < CIRCLE_LAYERS; layer++) {
+      for (let i = 1; i <= radius; i++) {
+        tiles.add(this.getRandomCircle(i, target).toString());
+      }
+    }
+    return tiles;
+  }
   getRandomCircle(range, target = this.glob) {
     const angle = Math.random() * 2 * Math.PI;
     const radius = Math.sqrt(Math.random()) * range;

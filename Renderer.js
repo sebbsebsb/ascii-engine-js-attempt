@@ -36,7 +36,8 @@ export default class Renderer {
     items,
     groundItems,
     player,
-    vats
+    vats,
+    combatVisuals
   }) {
     this.WIDTH = WIDTH;
     this.HEIGHT = HEIGHT;
@@ -52,10 +53,13 @@ export default class Renderer {
     this.groundItems = groundItems;
     this.player = player;
     this.vats = vats;
+    this.combatVisuals = combatVisuals;
+    this.deathCircle = null; // the black tiles of the death screen, stays the same until you're alive again
   }
   
   draw(gameState = this.toggle.gameState, coords = this.glob) {
     this.drawSidePanels(gameState);
+    if (!this.player.isDead) this.deathCircle = null;
     
     if(this.toggle.flash) {
       this.flash();
@@ -177,45 +181,57 @@ export default class Renderer {
       this.draw(this.toggle.gameState, this.glob);
     }, flash.time);
   }
+  // a messy black circle over the middle of the game, you still see the world around it
   deathScreen() {
-    let output = '';
-    output += this.topHUD();
-    output += txt('YOU DIED RIP', ' ', this.WIDTH);
-    // empty space underneath
-    for (let i = 0; i < Math.floor(this.HEIGHT / 2); i++) {
-      output += txt('', ' ', this.WIDTH);
-    }
-    output += txt('ESC: LOAD A SAVE', ' ', this.WIDTH);
+    const radius = Math.floor(this.HEIGHT / 2);
+    this.deathCircle ??= this.combatVisuals.getMessyCircle(radius);
     
-    output += this.bottomHUD(0);
-    document.getElementById('grid').textContent = output;
+    const rows = this.getGameRows(this.glob, (x, y) => this.deathCircle.has(`${x},${y}`) ? '  ' : this.chooseChar(x, y, this.glob));
+    const middle = Math.floor(rows.length / 2);
+    rows[middle - 1] = this.writeInMiddle(rows[middle - 1], 'YOU DIED RIP');
+    rows[middle + 1] = this.writeInMiddle(rows[middle + 1], 'ESC: LOAD A SAVE');
+    this.showRows(rows, this.glob);
+  }
+  // replaces the middle of a row with the text and some space around it
+  writeInMiddle(row, text) {
+    const padded = `  ${text}  `;
+    const start = Math.floor((row.length - padded.length) / 2);
+    return row.slice(0, start) + padded + row.slice(start + padded.length);
   }
   drawGame(coords) {
-    let output = '';
-    output += this.topHUD();
+    this.showRows(this.getGameRows(coords, (x, y) => this.chooseChar(x, y, coords)), coords);
+  }
+  // the lines of the viewport around coords, getTile returns the 2 characters of a tile
+  getGameRows(coords, getTile) {
+    const rows = [];
     // tiles on each side of the center
     const halfWidth = Math.floor(this.WIDTH / 2);
     const halfHeight = Math.floor(this.HEIGHT / 2);
     for (let j = coords.y + halfHeight; j >= coords.y - halfHeight; j--) { // y rows
       
       // put stuff here to display on the left side
-      output += this.leftHUD();
+      let row = this.leftHUD();
       
       for (let i = coords.x - halfWidth; i <= coords.x + halfWidth; i++) { // x columns
-        output += this.chooseChar(i,j, coords);
+        row += getTile(i, j);
       }
       
       // put stuff here to display on the right side
-      output += this.rightHUD();
+      row += this.rightHUD();
       
-      output += '\n';
+      rows.push(row);
     }
-    output += this.bottomHUD(coords);
-    document.getElementById('grid').textContent = output;
+    return rows;
+  }
+  showRows(rows, coords) {
+    const viewport = rows.map(row => row + '\n').join('');
+    document.getElementById('grid').textContent = this.topHUD() + viewport + this.bottomHUD(coords);
   }
   topHUD() { // add stuff here to display above viewport
     let output = '';
-    if (!this.isInWorld(this.toggle.gameState)) return output;
+    // you can die with the inventory open, the death screen still shows the world then
+    const isDeathScreen = this.player.isDead && !this.toggle.inMainMenu;
+    if (!this.isInWorld(this.toggle.gameState) && !isDeathScreen) return output;
     
     output += txt('HEALTH', '\u2550', this.WIDTH);
     
