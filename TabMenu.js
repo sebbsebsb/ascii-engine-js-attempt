@@ -12,12 +12,10 @@ export default class TabMenu extends Menu {
   get tab() {
     return this.tabs[this.tabIndex];
   }
-  // stops at the first and last tab
+  // goes around at the first and last tab
   switchTab(dir) {
-    const index = this.tabIndex + dir;
-    if (!this.tabs[index]) return;
     this.audio.play('menuMove');
-    this.openTab(index);
+    this.openTab((this.tabIndex + dir + this.tabs.length) % this.tabs.length);
   }
   openTab(index) {
     if (index === this.tabIndex) return;

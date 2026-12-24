@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from './helpers.js';
 
-test('a and d switch between all, ranged, melee, mags, bullets, mods and meds, and stop at the ends', () => {
+test('a and d switch between all, ranged, melee, mags, bullets, mods and meds, and go around at the ends', () => {
   const {press, inventory, gun, spareMag, bullets} = createGame();
   const {menu} = inventory;
   press('e');
   assert.deepEqual(menu.options, [spareMag, gun, bullets]);
   for (const [key, tab, options] of [
-    ['a', 'ALL', [spareMag, gun, bullets]],
+    ['a', 'MEDS', []],
+    ['d', 'ALL', [spareMag, gun, bullets]],
     ['d', 'RANGED', [gun]],
     ['d', 'MELEE', []],
     ['ArrowRight', 'MAGS', [spareMag]], // not the one in the gun
     ['d', 'BULLETS', [bullets]],
     ['d', 'MODS', []],
-    ['d', 'MEDS', []],
     ['d', 'MEDS', []],
     ['ArrowLeft', 'MODS', []]
   ]) {
