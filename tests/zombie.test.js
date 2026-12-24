@@ -54,8 +54,8 @@ test('zombies walk to where the shot was, not to where you went', t => {
   zombie.decideMove();
   assert.equal(zombie.loc.toString(), '29,0');
   assert.equal(zombie.render(), '??');
-  for (let i = 0; i < 28; i++) zombie.decideMove();
-  assert.equal(zombie.loc.toString(), '1,0');
+  for (let i = 0; i < 29; i++) zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '0,0');
   assert.equal(zombie.investigating, null, 'stops looking when it gets there');
 });
 
@@ -74,7 +74,7 @@ test('seeing you matters more than a noise', () => {
   const {zombie} = createZombie(5, 0);
   zombie.hear(new Vector(30, 0));
   zombie.decideMove();
-  assert.equal(zombie.investigating, null);
+  assert.equal(zombie.investigating.loc.toString(), '0,0', 'where you are');
 });
 
 test('entities slide along walls', () => {
@@ -121,4 +121,33 @@ test('zombies cannot see you through a wall, but still hear you', t => {
   colMap.clear();
   zombie.decideMove();
   assert.equal(zombie.state, 'chasing');
+});
+
+test('zombies that lose you walk to where they last saw you', t => {
+  t.mock.method(Math, 'random', () => 0.9); // no random steps
+  const {zombie, colMap, glob} = createZombie(6, 0);
+  zombie.decideMove();
+  assert.equal(zombie.state, 'chasing');
+  
+  // you go around the corner of a wall
+  for (let x = 1; x <= 8; x++) colMap.set(`${x},1`, true);
+  glob.update({x: 0, y: 5});
+  zombie.decideMove();
+  assert.equal(zombie.state, 'investigating');
+  assert.equal(zombie.investigating.loc.toString(), '0,0', 'not where you are now');
+  
+  for (let i = 0; i < 10 && zombie.state !== 'chasing'; i++) zombie.decideMove();
+  assert.equal(zombie.state, 'chasing', 'and sees you again from there');
+});
+
+test('zombies that find nothing there go back to wandering', t => {
+  t.mock.method(Math, 'random', () => 0.9);
+  const {zombie, glob} = createZombie(6, 0);
+  zombie.decideMove();
+  glob.update({x: 300, y: 300});
+  for (let i = 0; i < 5; i++) zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '0,0');
+  assert.equal(zombie.investigating, null);
+  zombie.decideMove();
+  assert.equal(zombie.state, 'idle');
 });
