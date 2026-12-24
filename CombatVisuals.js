@@ -77,6 +77,9 @@ export default class CombatVisuals {
   silencerBroke() {
     this.printWordsOnScreen('SILENCER BROKE');
   }
+  wonFight() {
+    this.printWordsOnScreen('YOU WON');
+  }
   noVats() {
     this.printWordsOnScreen('NO VATS');
   }

@@ -8,6 +8,7 @@ import Bullets from './Bullets.js';
 import Gun from './Gun.js';
 import Silencer from './Silencer.js';
 import Healing from './Healing.js';
+import MeleeWeapon from './MeleeWeapon.js';
 
 // in the map spreadsheet the color of a cell is the type (floor, entity, item, start or portal)
 // and the number in it is one of the numbers below. portals can have any number, see Portals.js.
@@ -49,7 +50,10 @@ const ITEMS = {
   20: {kind: 'gun', type: '.50', mag: {size: 7, bullets: 7}},
   21: {kind: 'mag', type: '.50', size: 7, bullets: 7},
   22: {kind: 'mag', type: '.50', size: 7, bullets: 0},
-  23: {kind: 'bullets', type: '.50', bullets: 10}
+  23: {kind: 'bullets', type: '.50', bullets: 10},
+  24: {kind: 'melee', type: 'brick'},
+  25: {kind: 'melee', type: 'scissors'},
+  26: {kind: 'melee', type: 'knife'}
 };
 
 // stats of each gun, by ammo type. loudness is how many tiles away a normal zombie hears it.
@@ -102,13 +106,14 @@ export default class Spawner {
       console.error(`bad spawn "${type} ${number}" at ${x},${y}: ${error.message}`);
     }
   }
-  // the first gun is equipped
+  // the first gun and the first melee weapon are equipped
   giveToPlayer(item) {
     this.inventory.add(item);
     if (item instanceof Gun && !this.player.objectEquipped) {
       item.equipped = true;
       this.player.equip(item);
     }
+    if (item instanceof MeleeWeapon) this.player.melee ??= item;
   }
   createEntity(number, loc) {
     switch (ENTITIES[number]) {
@@ -137,6 +142,8 @@ export default class Spawner {
         return new Silencer([], this.itemConfig, item.shots);
       case 'healing':
         return new Healing([], this.itemConfig, item.name, item.percent);
+      case 'melee':
+        return new MeleeWeapon([], this.itemConfig, item.type);
       default:
         throw new Error('unknown item number');
     }

@@ -9,8 +9,9 @@ export default class EntityHandler{
     this.combatVisuals = combatVisuals;
     this.colMap = colMap;
   }
-  // updates all entities
+  // updates all entities, returns the enemy that is on your tile now or null
   update() {
+    let attacker = null;
     for (let i = this.entitiesArray.length - 1; i >= 0; i--) {
       const entity = this.entitiesArray[i];
       if (entity.health <= 0) {
@@ -18,13 +19,18 @@ export default class EntityHandler{
         this.items.set(entity.loc.toString(), 'XX');
         this.entitiesArray.splice(i, 1);
       } else {
-        this.entitiesArray[i].decideMove();
-        if (entity.canReach(this.glob)) {
+        // an enemy that has you doesn't wander off
+        if (!entity.isEnemy || !entity.canReach(this.glob)) entity.decideMove();
+        if (!entity.canReach(this.glob)) continue;
+        if (entity.isEnemy) {
+          attacker = entity; // one at a time, the others have to wait for the next turn
+        } else {
           this.player.hurt(entity.damage);
           this.combatVisuals.injured();
         }
       }
     }
+    return attacker;
   }
   // loudness is how many tiles away a normal zombie hears it.
   // returns who heard it and wasn't already alert

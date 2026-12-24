@@ -1,4 +1,5 @@
 import Vector from "./Vector.js";
+import Combat, { ACTIONS } from "./Combat.js";
 
 
 export default class KeyHandler {
@@ -69,6 +70,8 @@ export default class KeyHandler {
       
     } else if (gameState === 'vats') {
       firedInVats = this.handleVatsInput(key);
+    } else if (gameState === 'combat') {
+      this.handleCombatInput(key);
     } else if (gameState === 'mainMenu') {
       this.toggle.pause = true;
       
@@ -92,12 +95,69 @@ export default class KeyHandler {
     const isTurn = firedInVats || (!wasFrozen && !this.toggle.isFrozen);
     if (isTurn && !this.player.isDead) {
       // update entities
-      this.entityHandler.update();
+      const attacker = this.entityHandler.update();
       // this is the only place where tick is updated
       this.toggle.update();
+      if (attacker && !this.player.isDead) this.startCombat(attacker);
     }
+    // closing a menu goes back to the fight
+    if (this.toggle.combat && this.toggle.gameState === 'game') this.toggle.gameState = 'combat';
     // next frame
     this.renderer.draw(this.toggle.gameState, coords);
+  }
+  // also closes the inventory if it was open
+  startCombat(enemy) {
+    this.toggle.combat = new Combat(enemy, this.player);
+    this.toggle.gameState = 'combat';
+    this.toggle.startFlash(true);
+  }
+  handleCombatInput(key) {
+    const {combat} = this.toggle;
+    switch (key) {
+      case 'w':
+      case 'ArrowUp':
+        this.audio.play('menuMove');
+        combat.navigate(-1);
+        break;
+        
+      case 's':
+      case 'ArrowDown':
+        this.audio.play('menuMove');
+        combat.navigate(1);
+        break;
+        
+      case 'Enter':
+      case ' ':
+        this.fight(ACTIONS[combat.selected]);
+        break;
+        
+      case '1':
+      case '2':
+      case '3':
+        this.fight(ACTIONS[key - 1]);
+        break;
+        
+      case 'e':
+        this.inventory.menu.openTab(0);
+        this.openInventory();
+        break;
+        
+      case 'Escape':
+        this.openMainMenu();
+        break;
+    }
+  }
+  fight(action) {
+    const {combat} = this.toggle;
+    this.audio.play('menuSelect');
+    combat.act(action);
+    if (!combat.isOver) return;
+    
+    this.toggle.combat = null;
+    this.toggle.gameState = 'game';
+    if (this.player.isDead) return;
+    this.toggle.startFlash(true);
+    this.combatVisuals.wonFight();
   }
   openMainMenu() {
     this.toggle.gameState = 'mainMenu';

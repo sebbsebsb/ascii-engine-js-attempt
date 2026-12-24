@@ -11,6 +11,7 @@ export default class Toggles {
     this.pause = false;
     this.superSpeed = false;
     this.currentMenu = null;
+    this.combat = null; // the fight you're in, see Combat.js
     this.flash = null; // {screens, time} while static is showing
     this.effects = effects;
     this.combatVisuals = combatVisuals;
@@ -27,7 +28,7 @@ export default class Toggles {
   
   // no turns pass in these
   get isFrozen() {
-    return this.inMainMenu || this.gameState === 'vats';
+    return this.inMainMenu || this.gameState === 'vats' || this.combat !== null;
   }
   
   toString() {

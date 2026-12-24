@@ -12,12 +12,14 @@ function createZombie(x, y) {
   return {...game, zombie};
 }
 
-test('zombies hurt you from every tile next to you, but no further', () => {
-  for (const [x, y, hurts] of [[0, 0, true], [1, 0, true], [-1, 1, true], [2, 0, false], [1, 2, false]]) {
+test('zombies only get you on your own tile, and then they stay there', () => {
+  for (const [x, y, gets] of [[0, 0, true], [1, 0, false], [-1, 1, false]]) {
     const {entityHandler, player, zombie} = createZombie(x, y);
-    zombie.decideMove = () => {};
-    entityHandler.update();
-    assert.equal(player.health, hurts ? 140 : 150, `zombie at ${x},${y}`);
+    let moves = 0;
+    zombie.decideMove = () => { moves++; };
+    assert.equal(entityHandler.update(), gets ? zombie : null, `zombie at ${x},${y}`);
+    assert.equal(moves, gets ? 0 : 1);
+    assert.equal(player.health, 150, 'the fight decides that');
   }
 });
 
@@ -97,10 +99,9 @@ test('zombies cannot walk or attack through a diagonal wall', () => {
   }
 });
 
-test('zombies can still go around a single corner and attack past it', () => {
+test('zombies can still go around a single corner', () => {
   const {zombie, colMap, glob} = createZombie(1, 1);
   colMap.set('1,0', true);
-  assert.ok(zombie.canReach(glob));
   assert.ok(zombie.moveTowardLoc(glob));
   assert.equal(zombie.loc.toString(), '0,0');
 });

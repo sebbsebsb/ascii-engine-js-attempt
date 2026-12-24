@@ -8,6 +8,7 @@ import Bullets from './Bullets.js';
 import Gun from './Gun.js';
 import Silencer from './Silencer.js';
 import Healing from './Healing.js';
+import MeleeWeapon from './MeleeWeapon.js';
 
 const SAVE_PREFIX = 'ascii-engine-save:'; // every save has its own key: this and a number
 const OLD_SAVE_KEY = 'ascii-engine-save'; // from when there was only one save
@@ -227,6 +228,10 @@ export default class Storage {
       const {name, percent} = item;
       return {kind: 'healing', name, percent};
     }
+    if (item instanceof MeleeWeapon) {
+      const {type, equipped} = item;
+      return {kind: 'melee', type, equipped};
+    }
     if (item instanceof Gun) {
       const {name, damage, range, accuracy, reliability, loudness, hasVats, magType, reloadTime} = item;
       const {bulletInChamber, jammed, equipped} = item;
@@ -253,6 +258,7 @@ export default class Storage {
     this.toggle.reloading = state.reloading;
     this.toggle.reloadTicksLeft = state.reloadTicksLeft;
     this.toggle.freeCam = false;
+    this.toggle.combat = null; // a zombie that was on you starts a new fight
     this.effects.clear();
     
     this.items.clear();
@@ -281,6 +287,7 @@ export default class Storage {
   unpackInventory(savedItems) {
     this.invArr.length = 0;
     this.player.unequip();
+    this.player.melee = null;
     
     savedItems.forEach(saved => this.unpackItem(this.invArr, saved));
     
@@ -302,6 +309,8 @@ export default class Storage {
         return new Silencer(invArr, this.itemConfig, saved.maxShots, saved.shotsLeft);
       case 'healing':
         return new Healing(invArr, this.itemConfig, saved.name, saved.percent);
+      case 'melee':
+        return new MeleeWeapon(invArr, this.itemConfig, saved.type, saved.equipped);
       case 'gun': {
         const mag = saved.mag ? this.unpackItem([], saved.mag) : null;
         return new Gun(invArr, this.itemConfig, saved, {...saved, mag});

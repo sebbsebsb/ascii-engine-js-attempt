@@ -26,7 +26,7 @@ export default class Entity {
   canReach(location) {
     return this.loc.distMax(location) <= this.reach && !this.loc.isDiagonalBlocked(location, this.colMap);
   }
-  // if it's out to hurt you
+  // if it's out to hurt you, then it starts a fight when it's on your tile
   get isEnemy() {
     return false;
   }

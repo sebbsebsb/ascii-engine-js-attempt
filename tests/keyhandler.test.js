@@ -5,7 +5,7 @@ import { createGame } from './helpers.js';
 test('the main menu freezes the game, including opening and closing it', () => {
   const {press, toggle, entityHandler} = createGame();
   let turns = 0;
-  entityHandler.update = () => turns++;
+  entityHandler.update = () => { turns++; };
   
   press('Escape', 's', 'w', 'x', 'Escape');
   assert.equal(toggle.gameState, 'game');
@@ -16,7 +16,7 @@ test('the main menu freezes the game, including opening and closing it', () => {
 test('the game keeps going in the inventory', () => {
   const {press, toggle, entityHandler} = createGame();
   let turns = 0;
-  entityHandler.update = () => turns++;
+  entityHandler.update = () => { turns++; };
   
   press('e', 's', 'w');
   assert.equal(toggle.gameState, 'inventory');

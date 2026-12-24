@@ -7,7 +7,15 @@ shift + v: vats, pick your target (sniper only)
 f: pick up item
 esc or tilde (~): open menu
 e: open inventory
-a and d (in the inventory): switch between all, guns, mags, bullets, mods and meds
+a and d (in the inventory): switch between all, guns, mags, bullets, mods, meds and melee
+
+FIGHTING:
+a fight starts when a zombie is on your tile, one zombie at a time. next to you it can still be shot
+every round you and the zombie both pick one, use 1, 2 and 3 or the menu:
+1 attack: needs a charge. 1 extra charge does double damage, 2 extra do triple damage or break its defense
+2 block: takes damage off its attack, how many you have depends on your weapon
+3 charge: needed to attack
+select a brick, scissors or knife in the inventory to fight with it. scissors and the knife also heal you when you block an attack
 
 NOISE:
 louder guns are heard from further away, and some zombies hear better than others

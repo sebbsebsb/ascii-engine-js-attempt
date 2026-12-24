@@ -1,5 +1,6 @@
 import Entity from "./Entity.js";
 import { getRouteMap } from "./RouteMap.js";
+import { FIGHT_STYLES } from "./fightStyles.js";
 
 const SIGHT_RANGE = 10; // average of the x and y distance, like gun range
 const SIGHT_MEMORY = 100; // turns before it gives up looking for where it last saw you
@@ -7,7 +8,6 @@ const SIGHT_MEMORY = 100; // turns before it gives up looking for where it last 
 export default class Zombie extends Entity {
   constructor(maxHealth, loc, colMap, glob, damage, health) {
     super(maxHealth, loc, colMap, glob, damage, health);
-    this.reach = 1;
     this.investigating = null; // {loc, turnsLeft, isNoise} of where it last saw you or heard a noise
     this.routeMap = null; // the ways to the noise, shared with everyone who heard it
   }
@@ -23,6 +23,10 @@ export default class Zombie extends Entity {
   }
   get isEnemy() {
     return true;
+  }
+  // how it fights when it's on your tile, the other zombie types can have their own
+  get fightStyle() {
+    return FIGHT_STYLES.wildDog;
   }
   get isAlert() {
     return this.investigating !== null;

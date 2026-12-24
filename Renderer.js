@@ -1,3 +1,4 @@
+import { ACTIONS } from './Combat.js';
 import { sym, txt } from './utils.js';
 
 // [key, what it does], shown on the controls screen
@@ -10,6 +11,7 @@ const CONTROLS = [
   ['F', 'PICK UP ITEM'],
   ['E', 'INVENTORY'],
   ['A / D IN INVENTORY', 'SWITCH TABS'],
+  ['1 / 2 / 3 IN A FIGHT', 'ATTACK/BLOCK/CHARGE'],
   ['ESC / TILDE (~)', 'MAIN MENU / BACK'],
   ['ENTER / SPACE', 'SELECT IN MENU'],
   ['V', 'FREECAM'],
@@ -73,6 +75,8 @@ export default class Renderer {
         this.drawGame(coords);
       } else if (gameState === 'vats') {
         this.drawGame(this.getVatsView());
+      } else if (gameState === 'combat') {
+        this.drawCombat(coords);
       } else if (gameState === 'controls') {
         this.drawControls(coords);
       } else {
@@ -139,7 +143,8 @@ export default class Renderer {
     return [
       '\u2550\u2550\u2550\u2550\u2550\u2550WEAPON\u2550\u2550\u2550\u2550\u2550\u2550',
       ...(gun ? gun.getInfo() : ['UNARMED']),
-      ...(gun && this.isEnemyInRange(gun) ? ['ENEMY IN RANGE'] : [])
+      ...(gun && this.isEnemyInRange(gun) ? ['ENEMY IN RANGE'] : []),
+      ...(this.player.melee ? [`MELEE: ${this.player.melee.getShortName()}`] : [])
     ];
   }
   // if there is an enemy the gun could hit from here, so not behind a wall
@@ -301,6 +306,33 @@ export default class Renderer {
     document.getElementById('grid').textContent = output;
   }
   
+  drawCombat(coords) {
+    const {enemy, weapon, charges, blocksLeft, log, message, selected} = this.toggle.combat;
+    const line = (text = '', char = ' ') => txt(text, char, this.WIDTH);
+    
+    let output = line('COMBAT', '\u2550');
+    output += line(enemy.name);
+    output += line(this.healthBar(enemy));
+    output += line();
+    // always the same height, so the options don't jump around
+    for (let i = 0; i < 5; i++) output += line(log[i]);
+    output += line('YOU', '\u2550');
+    output += line(this.healthBar(this.player));
+    output += line(`WEAPON: ${weapon.name} (${weapon.minDamage}-${weapon.maxDamage})  CHARGES: ${charges}  BLOCKS: ${blocksLeft}/${weapon.blocks}`);
+    output += line();
+    ACTIONS.forEach((action, i) => output += line(`${i + 1}: ${action}`, i === selected ? '\u2550' : ' '));
+    output += line();
+    output += line(message || 'E: INVENTORY   ESC: MAIN MENU');
+    output += this.bottomHUD(coords);
+    
+    document.getElementById('grid').textContent = output;
+  }
+  healthBar({health, maxHealth}) {
+    const SIZE = 40;
+    const full = Math.ceil(health / maxHealth * SIZE);
+    return `${sym('\u2593', full)}${sym('\u2591', SIZE - full)} HP ${health}/${maxHealth}`;
+  }
+  
   // passing coords here for debug mode
   drawMenu(coords) {
     let output = '';
@@ -309,7 +341,7 @@ export default class Renderer {
     output += this.toggle.currentMenu.render(this.WIDTH, coords);
     
     // the game doesn't stop in the inventory
-    if (this.toggle.gameState !== 'mainMenu') {
+    if (this.toggle.gameState !== 'mainMenu' && !this.toggle.combat) {
       output += txt('', ' ', this.WIDTH);
       output += txt('! The game is still running in the background !', ' ', this.WIDTH);
     }
