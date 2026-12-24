@@ -28,9 +28,10 @@ export default class Zombie extends Entity {
   }
   
   hear(location) {
-    if (this.loc.distMax(location) <= this.hearingRange) {
-      this.investigating = {loc: location.clone(), turnsLeft: this.noiseMemory};
-    }
+    if (this.loc.distMax(location) > this.hearingRange) return false;
+    
+    this.investigating = {loc: location.clone(), turnsLeft: this.noiseMemory};
+    return true;
   }
   
   // walls block sight, but not hearing

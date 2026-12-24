@@ -1,6 +1,7 @@
 import { getRand } from './utils.js';
 
 const FOOTSTEP_COOLDOWN = 200; // ms between footstep sounds, so holding a key doesn't spam them
+const ZOMBIE_HEARD_DELAY = 600; // ms after the shot, so the gunshot doesn't drown it out
 const CASING_DELAY = 400; // ms between a shot and its casing hitting the floor
 
 export default class AudioManager {
@@ -68,6 +69,9 @@ export default class AudioManager {
     this.menuMove = new Audio('./Sounds/click5.mp3');
     this.menuMove.volume = 0.4;
     
+    this.zombieHeard = new Audio('./Sounds/ZombieHeardthat.mp3');
+    this.zombieHeard.volume = 0.5;
+    
     this.pickup = new Audio('./Sounds/item1.wav');
     this.pickup.volume = 0.4;
     
@@ -105,6 +109,13 @@ export default class AudioManager {
   // the casing of a shot hits the floor a moment later
   playCasing(floor) {
     setTimeout(() => this.playFloorSound(floor, 'casings'), CASING_DELAY);
+  }
+  // it takes almost 8 seconds, so more shots don't start it over
+  playZombieHeard() {
+    setTimeout(() => {
+      const isPlaying = !this.zombieHeard.paused && !this.zombieHeard.ended;
+      if (!isPlaying) this.zombieHeard.play();
+    }, ZOMBIE_HEARD_DELAY);
   }
   playFloorSound(floor, kind) {
     const sounds = (this.floorSounds[floor] ?? this.floorSounds.ground)[kind];

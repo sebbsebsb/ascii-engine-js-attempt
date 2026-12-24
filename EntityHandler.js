@@ -24,8 +24,9 @@ export default class EntityHandler{
       }
     }
   }
+  // returns everyone who heard it
   makeNoise(loc) {
-    this.entitiesArray.forEach(entity => entity.hear(loc));
+    return this.entitiesArray.filter(entity => entity.health > 0 && entity.hear(loc));
   }
   // gets nearest entity to target
   getNearestEntity(target) {

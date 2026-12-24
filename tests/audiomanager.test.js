@@ -85,3 +85,23 @@ test('the casing lands a moment after the shot, and sounds like the floor', asyn
     assert.match(played[0], sound);
   }
 });
+
+test('the zombie sound comes after the shot and does not start over', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const played = [];
+  globalThis.Audio = class {
+    constructor(src) { this.src = src; this.paused = true; this.ended = false; }
+    play() { played.push(this.src); this.paused = false; }
+  };
+  const { default: AudioManager } = await import('../AudioManager.js');
+  const audio = new AudioManager();
+  audio.playZombieHeard();
+  assert.equal(played.length, 0);
+  audio.playZombieHeard();
+  t.mock.timers.tick(1000);
+  assert.deepEqual(played, ['./Sounds/ZombieHeardthat.mp3']);
+  audio.zombieHeard.ended = true;
+  audio.playZombieHeard();
+  t.mock.timers.tick(1000);
+  assert.equal(played.length, 2);
+});

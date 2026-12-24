@@ -192,9 +192,11 @@ export default class KeyHandler {
     const gun = this.player.objectEquipped;
     if (gun.fire()) {
       this.audio.playCasing(this.floors.get(this.glob.toString()));
-      this.entityHandler.makeNoise(this.glob);
+      const listeners = this.entityHandler.makeNoise(this.glob);
       const hit = this.entityHandler.shoot(this.glob, gun, target);
       if (hit) this.toggle.startFlash(hit.health <= 0);
+      // not if the only one who heard it just got shot dead
+      if (listeners.some(entity => entity.health > 0)) this.audio.playZombieHeard();
     } else if (gun.jammed) {
       this.combatVisuals.jammed();
     } else {

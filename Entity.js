@@ -26,8 +26,11 @@ export default class Entity {
   canReach(location) {
     return this.loc.distMax(location) <= this.reach && !this.loc.isDiagonalBlocked(location, this.colMap);
   }
-  // called when there is a loud noise, does nothing unless the entity type cares
-  hear(location) {}
+  // called when there is a loud noise, returns true if it heard it.
+  // does nothing unless the entity type cares
+  hear(location) {
+    return false;
+  }
   // shown when aiming at it, each type has its own
   get name() {
     return 'UNKNOWN';

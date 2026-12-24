@@ -151,3 +151,29 @@ test('zombies that find nothing there go back to wandering', t => {
   zombie.decideMove();
   assert.equal(zombie.state, 'idle');
 });
+
+test('a sound tells you that a zombie heard your shot', () => {
+  const heardSounds = game => game.audio.played.filter(sound => sound.startsWith('playZombieHeard')).length;
+  for (const [x, sounds] of [[40, 1], [41, 0]]) {
+    const game = createZombie(x, 0);
+    game.zombie.decideMove = () => {};
+    game.press('F');
+    assert.equal(heardSounds(game), 0, 'an empty click');
+    game.press('E', 'F');
+    assert.equal(heardSounds(game), sounds, `${x} tiles away`);
+  }
+});
+
+test('no sound if only a cow heard it, or if the shot killed the only listener', () => {
+  const played = game => game.audio.played.includes('playZombieHeard');
+  const withCow = createGame();
+  withCow.entitiesArray.pop(); // the zombie
+  withCow.press('E', 'F');
+  assert.ok(!played(withCow));
+  
+  const killed = createZombie(2, 0);
+  killed.zombie.decideMove = () => {};
+  killed.press('E', 'F');
+  assert.equal(killed.zombie.health, 0);
+  assert.ok(!played(killed));
+});
