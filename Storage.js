@@ -250,8 +250,8 @@ export default class Storage {
     const entity = new Kind(maxHealth, new Vector(loc.x, loc.y), this.colMap, this.glob, damage, health);
     entity.state = state;
     if (investigating) {
-      const {loc: noise, turnsLeft} = investigating;
-      entity.investigating = {loc: new Vector(noise.x, noise.y), turnsLeft};
+      const {loc: spot, turnsLeft, isNoise = false} = investigating;
+      entity.investigating = {loc: new Vector(spot.x, spot.y), turnsLeft, isNoise};
     }
     return entity;
   }

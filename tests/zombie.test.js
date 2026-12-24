@@ -177,3 +177,67 @@ test('no sound if only a cow heard it, or if the shot killed the only listener',
   assert.equal(killed.zombie.health, 0);
   assert.ok(!played(killed));
 });
+
+// a room around 0,0 with its only door on the far side from the zombie at 10,0
+function createRoom() {
+  const game = createZombie(10, 0);
+  for (let i = -3; i <= 3; i++) {
+    for (const spot of [`3,${i}`, `-3,${i}`, `${i},3`, `${i},-3`]) game.colMap.set(spot, true);
+  }
+  game.colMap.delete('-3,0');
+  return game;
+}
+
+test('zombies find the door to where the shot was', t => {
+  t.mock.method(Math, 'random', () => 0.5); // never stops
+  const {zombie, glob, entityHandler} = createRoom();
+  entityHandler.makeNoise(glob);
+  glob.update({x: 300, y: 300});
+  for (let i = 0; i < 30 && zombie.investigating; i++) zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '0,0');
+  assert.equal(zombie.investigating, null);
+});
+
+test('a new shot changes the way, seeing you ends it', t => {
+  t.mock.method(Math, 'random', () => 0.9);
+  const {zombie, glob} = createZombie(30, 0);
+  glob.update({x: 300, y: 300});
+  zombie.hear(new Vector(0, 0));
+  zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '29,0');
+  zombie.hear(new Vector(60, 0));
+  zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '30,0');
+  
+  glob.update({x: 30, y: 5});
+  zombie.decideMove();
+  assert.equal(zombie.state, 'chasing');
+  assert.equal(zombie.investigating.isNoise, false);
+  assert.equal(zombie.routeMap, null);
+});
+
+test('zombies without a gunshot do not use the way around walls', t => {
+  t.mock.method(Math, 'random', () => 0.9);
+  const {zombie, glob, colMap} = createRoom();
+  const walls = [...colMap.keys()];
+  colMap.clear();
+  zombie.decideMove(); // sees you
+  walls.forEach(wall => colMap.set(wall, true));
+  glob.update({x: 300, y: 300});
+  for (let i = 0; i < 50; i++) zombie.decideMove();
+  assert.equal(zombie.state, 'investigating');
+  assert.equal(zombie.loc.toString(), '4,0', 'stuck at the wall');
+});
+
+test('a loaded zombie finds its way to the shot again', t => {
+  t.mock.method(Math, 'random', () => 0.5);
+  const {zombie, glob, entityHandler, storage, entitiesArray} = createRoom();
+  entityHandler.makeNoise(glob);
+  zombie.decideMove();
+  storage.save('TEST');
+  assert.match(storage.load(storage.list()[0].key), /^LOADED/);
+  const [loaded] = entitiesArray;
+  glob.update({x: 300, y: 300});
+  for (let i = 0; i < 30 && loaded.investigating; i++) loaded.decideMove();
+  assert.equal(loaded.loc.toString(), '0,0');
+});
