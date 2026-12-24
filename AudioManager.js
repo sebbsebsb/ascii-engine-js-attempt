@@ -22,7 +22,8 @@ export default class AudioManager {
           new Audio('./Sounds/groundCasing1.wav'),
           new Audio('./Sounds/groundCasing2.wav'),
           new Audio('./Sounds/groundCasing3.wav'),
-          new Audio('./Sounds/groundCasing4.wav')
+          new Audio('./Sounds/groundCasing4.wav'),
+          new Audio('./Sounds/groundCasing5.wav')
         ]
       },
       wood: {

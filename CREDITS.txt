@@ -5,15 +5,9 @@ added there by Mitori Itoshiki (Mito551), only the file names were changed
 https://github.com/luanti-org/minetest_game
 license: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
 
-CASINGS ON WOOD:
-Sounds/woodCasing1.wav to woodCasing5.wav
-".30 Shell Bouncing" by Danwardvs, a real casing dropped on a wooden desk, cut into its five drops
+CASINGS:
+Sounds/woodCasing1.wav to woodCasing5.wav, and groundCasing1.wav to groundCasing5.wav
+".30 Shell Bouncing" by Danwardvs, a real casing dropped on a wooden desk, cut into its five drops.
+the ground ones are the same drops, muffled
 https://freesound.org/s/205126/
-license: CC0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
-
-CASINGS ON GROUND:
-Sounds/groundCasing1.wav to groundCasing4.wav
-"Brass bullet shell casing drop onto concrete, multiple takes" by GrayJoy,
-cut into single drops and muffled to sound like soft ground
-https://freesound.org/s/210102/
 license: CC0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
