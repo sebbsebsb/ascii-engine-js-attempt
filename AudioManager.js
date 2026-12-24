@@ -18,8 +18,11 @@ export default class AudioManager {
           new Audio('./Sounds/footstepSound4.mp3'),
           new Audio('./Sounds/footstepSound5.mp3')
         ],
-        casings: [new Audio('./Sounds/groundCasing1.mp3')],
-        casingVolume: 1 // it's a quiet recording
+        casings: [
+          new Audio('./Sounds/groundCasing1.mp3'),
+          new Audio('./Sounds/groundCasing2.mp3')
+        ],
+        casingVolume: 1 // these are quiet recordings
       },
       wood: {
         footsteps: [ // from Minetest, see CREDITS.txt
