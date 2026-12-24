@@ -7,10 +7,14 @@ import Mag from './Mag.js';
 import Bullets from './Bullets.js';
 import Gun from './Gun.js';
 
-// in the map spreadsheet the color of a cell is the type (entity, item or start)
+// in the map spreadsheet the color of a cell is the type (floor, entity, item or start)
 // and the number in it is one of the numbers below.
 // if you add one or change its stats, also update the Spawn Guide sheet in MapImporter.xlsm.
 // don't reuse or change old numbers, or existing maps will change
+
+export const FLOORS = {
+  1: 'wood'
+};
 
 const ENTITIES = {
   1: 'zombie',
@@ -46,7 +50,7 @@ const GUN_STATS = {
 };
 
 export default class Spawner {
-  constructor({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig}) {
+  constructor({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig, builder}) {
     this.glob = glob;
     this.colMap = colMap;
     this.player = player;
@@ -54,6 +58,7 @@ export default class Spawner {
     this.groundItems = groundItems;
     this.inventory = inventory;
     this.itemConfig = itemConfig;
+    this.builder = builder;
   }
   
   // a mistake in the map skips that spawn, so the rest of the game still works
@@ -61,6 +66,10 @@ export default class Spawner {
     try {
       const loc = new Vector(x, y);
       switch (type) {
+        case 'floor':
+          if (!FLOORS[number]) throw new Error('unknown floor number');
+          this.builder.buildFloor(loc, null, FLOORS[number]);
+          break;
         case 'entity':
           this.entitiesArray.push(this.createEntity(number, loc));
           break;

@@ -15,6 +15,7 @@ import Menu from '../Menu.js';
 import SaveMenus from '../SaveMenus.js';
 import Storage from '../Storage.js';
 import Vats from '../Vats.js';
+import WorldBuilder from '../WorldBuilder.js';
 
 // records which sounds were asked for instead of playing them
 export function fakeAudio() {
@@ -55,6 +56,9 @@ export function createGame() {
   const entityHandler = new EntityHandler(entitiesArray, items, glob, player, combatVisuals, colMap);
   const vats = new Vats();
   const WORLDMAPSIZE = 500;
+  const world = new Map();
+  const floors = new Map();
+  const builder = new WorldBuilder(world, colMap, WORLDMAPSIZE, floors);
   
   const invArr = [];
   const itemConfig = {player, audio, toggle};
@@ -77,12 +81,12 @@ export function createGame() {
   const saveMenus = new SaveMenus({storage, toggle, mainMenu, audio});
   const keyHandler = new KeyHandler({
     glob, FCglob: new Vector(), colMap, renderer: {draw() {}}, toggle, mainMenu, audio,
-    entityHandler, inventory, player, effects, combatVisuals, groundItems, vats, WORLDMAPSIZE
+    entityHandler, inventory, player, effects, combatVisuals, groundItems, vats, floors, WORLDMAPSIZE
   });
   const press = (...keys) => keys.forEach(key => keyHandler.handleKey(key));
   
   return {
     glob, colMap, effects, items, audio, player, toggle, entitiesArray, entityHandler,
-    invArr, inventory, spareMag, gunMag, gun, bullets, groundItems, itemConfig, storage, mainMenu, press, vats, combatVisuals
+    invArr, inventory, spareMag, gunMag, gun, bullets, groundItems, itemConfig, storage, mainMenu, press, vats, combatVisuals, world, floors, builder
   };
 }

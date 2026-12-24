@@ -87,7 +87,7 @@ test('cells become world coords, on windows and mac line endings', async t => {
   t.mock.method(globalThis, 'fetch', async url => ({ok: true, text: async () => files[url]}));
   t.mock.method(console, 'log', () => {});
   const walls = [], spawns = [];
-  await new MapLoader({bd: (...args) => walls.push(args)}, {spawn: (...args) => spawns.push(args)}, 500).load('walls', 'spawns');
+  await new MapLoader({bd: (...args) => walls.push(args), fillFloorGaps() {}}, {spawn: (...args) => spawns.push(args)}, 500).load('walls', 'spawns');
   assert.deepEqual(walls, [[0, 0], [1, 1]]);
   assert.deepEqual(spawns, [[-1, 2, 'entity', '1']]);
 });

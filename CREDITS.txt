@@ -1,0 +1,6 @@
+WOOD FOOTSTEPS:
+Sounds/woodFootstep1.ogg and Sounds/woodFootstep2.ogg
+from Minetest Game (now Luanti), where they are called default_wood_footstep.1.ogg and .2.ogg
+added there by Mitori Itoshiki (Mito551), only the file names were changed
+https://github.com/luanti-org/minetest_game
+license: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/

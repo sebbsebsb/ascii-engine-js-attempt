@@ -1,19 +1,44 @@
 import Vector from './Vector.js';
 import { getRand } from './utils.js';
 
+// what each floor looks like. new floors also need a number in Spawner.js,
+// and footstep and casing sounds in AudioManager.js
+export const FLOOR_TILES = {
+    wood: '\u2500\u2500'
+};
+
 //////////////////////////////////////////////////BUILD FUNCTIONS
 
 export default class WorldBuilder {
-    constructor(world, colMap, WORLDMAPSIZE) {
+    // floors says which type of floor a tile has, tiles without one are normal ground
+    constructor(world, colMap, WORLDMAPSIZE, floors = new Map()) {
         this.world = world;
         this.colMap = colMap;
         this.WORLDMAPSIZE = WORLDMAPSIZE;
+        this.floors = floors;
     }
     // build one block with collision
     bd(xOrVec, y) {
         const key = this.getKey(xOrVec, y);
         this.world.set(key, '\u2588\u2588');
         this.colMap.set(key, true);
+    }
+    // a floor you can walk on
+    buildFloor(xOrVec, y, type) {
+        const key = this.getKey(xOrVec, y);
+        this.world.set(key, FLOOR_TILES[type]);
+        this.floors.set(key, type);
+    }
+    // a cell in the map spreadsheet is either a floor or something standing on it,
+    // so this puts a floor under things that have floor on at least 2 sides
+    fillFloorGaps(tiles) {
+        for (const {x, y} of tiles) {
+            if (this.floors.has(this.getKey(x, y))) continue;
+            const sides = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]
+                .map(([sideX, sideY]) => this.floors.get(this.getKey(sideX, sideY)))
+                .filter(Boolean);
+            if (sides.length >= 2) this.buildFloor(x, y, sides[0]);
+        }
     }
     // clears one block and collision
     bdClr(xOrVec, y) {

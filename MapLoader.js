@@ -10,6 +10,7 @@ export default class MapLoader {
     const [walls, spawns] = await Promise.all([this.readCSV(wallsURL), this.readCSV(spawnsURL)]);
     walls.forEach(({x, y}) => this.builder.bd(x, y));
     spawns.forEach(({x, y, type, number}) => this.spawner.spawn(x, y, type, number));
+    this.builder.fillFloorGaps(spawns);
     console.log('map loaded');
   }
   

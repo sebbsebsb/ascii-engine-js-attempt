@@ -19,6 +19,7 @@ export default class KeyHandler {
     combatVisuals,
     groundItems,
     vats,
+    floors,
     WORLDMAPSIZE
   }) {
     this.glob = glob;
@@ -35,6 +36,7 @@ export default class KeyHandler {
     this.combatVisuals = combatVisuals;
     this.groundItems = groundItems;
     this.vats = vats;
+    this.floors = floors;
     this.WORLDMAPSIZE = WORLDMAPSIZE;
   }
   
@@ -189,6 +191,7 @@ export default class KeyHandler {
   fireGun(target) {
     const gun = this.player.objectEquipped;
     if (gun.fire()) {
+      this.audio.playCasing(this.floors.get(this.glob.toString()));
       this.entityHandler.makeNoise(this.glob);
       const hit = this.entityHandler.shoot(this.glob, gun, target);
       if (hit) this.toggle.startFlash(hit.health <= 0);
@@ -370,6 +373,6 @@ export default class KeyHandler {
         // go back to handleBasics() check toggles etc
         break;
     }
-    if (moved && !this.toggle.freeCam) this.audio.play('footstep');
+    if (moved && !this.toggle.freeCam) this.audio.playFootstep(this.floors.get(glob.toString()));
   }
 }

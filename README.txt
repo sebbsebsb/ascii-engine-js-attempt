@@ -27,6 +27,9 @@ open MapStuff/MapImporter.xlsm and allow macros
 paint cells: the color is the type and the number says which one (see the Spawn Guide sheet)
 run the macro ExportMap on your map sheet, then refresh the game
 
+CREDITS:
+see CREDITS.txt for things made by other people
+
 TESTS:
 needs Node.js 22 or newer, nothing else to install
 npm test

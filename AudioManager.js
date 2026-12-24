@@ -1,17 +1,42 @@
 import { getRand } from './utils.js';
 
 const FOOTSTEP_COOLDOWN = 200; // ms between footstep sounds, so holding a key doesn't spam them
+const CASING_DELAY = 400; // ms between a shot and its casing hitting the floor
 
 export default class AudioManager {
   constructor() {
-    this.footstepSounds = [
-      new Audio('./Sounds/footstepSound1.mp3'),
-      new Audio('./Sounds/footstepSound2.mp3'),
-      new Audio('./Sounds/footstepSound3.mp3'),
-      new Audio('./Sounds/footstepSound4.mp3'),
-      new Audio('./Sounds/footstepSound5.mp3')
-    ];
-    this.footstepSounds.forEach(sound => sound.volume = 0.3);
+    // by floor type, 'ground' is everything without a floor. every floor needs both kinds
+    this.floorSounds = {
+      ground: {
+        footsteps: [
+          new Audio('./Sounds/footstepSound1.mp3'),
+          new Audio('./Sounds/footstepSound2.mp3'),
+          new Audio('./Sounds/footstepSound3.mp3'),
+          new Audio('./Sounds/footstepSound4.mp3'),
+          new Audio('./Sounds/footstepSound5.mp3')
+        ],
+        casings: [
+          new Audio('./Sounds/casingGround1.wav'),
+          new Audio('./Sounds/casingGround2.wav'),
+          new Audio('./Sounds/casingGround3.wav')
+        ]
+      },
+      wood: {
+        footsteps: [ // from Minetest, see CREDITS.txt
+          new Audio('./Sounds/woodFootstep1.ogg'),
+          new Audio('./Sounds/woodFootstep2.ogg')
+        ],
+        casings: [
+          new Audio('./Sounds/casingWood1.wav'),
+          new Audio('./Sounds/casingWood2.wav'),
+          new Audio('./Sounds/casingWood3.wav')
+        ]
+      }
+    };
+    for (const {footsteps, casings} of Object.values(this.floorSounds)) {
+      footsteps.forEach(sound => sound.volume = 0.3);
+      casings.forEach(sound => sound.volume = 0.25);
+    }
     this.lastFootstep = -Infinity; // when the last footstep played
     
     this.gunshotSounds9mm = [
@@ -50,10 +75,6 @@ export default class AudioManager {
   
   play(soundName) {
     switch (soundName) {
-      case 'footstep':
-        this.playFootstep();
-        break;
-        
       case 'menuSelect':
         this.menuSelect.currentTime = 0;
         this.menuSelect.play();
@@ -74,13 +95,20 @@ export default class AudioManager {
         break;
     }
   }
-  playFootstep() {
+  playFootstep(floor) {
     const now = performance.now();
     if (now - this.lastFootstep < FOOTSTEP_COOLDOWN) return;
     this.lastFootstep = now;
     
-    const index = getRand(0, this.footstepSounds.length - 1);
-    const sound = this.footstepSounds[index];
+    this.playFloorSound(floor, 'footsteps');
+  }
+  // the casing of a shot hits the floor a moment later
+  playCasing(floor) {
+    setTimeout(() => this.playFloorSound(floor, 'casings'), CASING_DELAY);
+  }
+  playFloorSound(floor, kind) {
+    const sounds = (this.floorSounds[floor] ?? this.floorSounds.ground)[kind];
+    const sound = sounds[getRand(0, sounds.length - 1)];
     sound.currentTime = 0;
     sound.play();
   }

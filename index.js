@@ -27,7 +27,7 @@ const WIDTH = 33;
 const HEIGHT = 25;
 const WORLDMAPSIZE = 500; // half the map, used to fill it with grass and to read the map files
 
-const {glob, FCglob, world, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals} = initCore();
+const {glob, FCglob, world, floors, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals} = initCore();
 
 const entitiesArray = []; // array of entities, filled from the map
 
@@ -83,6 +83,7 @@ function initCore() {
   const glob = new Vector(); // global coords and where the player is
   const FCglob = new Vector(); //freecam coords
   const world = new Map(); // world mapppp
+  const floors = new Map(); // which tiles have a floor, and what type
   const colMap = new Map(); // collision mapppppppppppppppppp
   const audio =  new AudioManager(); // audio
   const effects = new Map(); // effects map
@@ -94,7 +95,7 @@ function initCore() {
   // Character object
   const player = new Player(153, null, 140);
   
-  return {glob, FCglob, world, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals};
+  return {glob, FCglob, world, floors, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals};
 }
 
 function initSecond() {
@@ -110,8 +111,8 @@ function initSecond() {
   const invArr = []; // inv array
   const inventory = new Inventory(invArr, audio); // inv object
 
-  const builder = new WorldBuilder(world, colMap, WORLDMAPSIZE);
-  const spawner = new Spawner({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig});
+  const builder = new WorldBuilder(world, colMap, WORLDMAPSIZE, floors);
+  const spawner = new Spawner({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig, builder});
   const loader = new MapLoader(builder, spawner, WORLDMAPSIZE);
 
 
@@ -156,6 +157,7 @@ function initThird() {
     combatVisuals,
     groundItems,
     vats,
+    floors,
     WORLDMAPSIZE
   }); // key hander
   
