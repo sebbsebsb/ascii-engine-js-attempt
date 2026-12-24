@@ -78,8 +78,11 @@ export default class AudioManager {
     this.zombieHeard.volume = 0.5;
     this.hordeHeard = new Audio('./Sounds/ZombieHeardthat2.mp3');
     this.hordeHeard.volume = 0.5;
-    this.zombieSees = new Audio('./Sounds/zombieSeesYou.mp3');
-    this.zombieSees.volume = 0.5;
+    this.zombieSeesSounds = [
+      new Audio('./Sounds/zombieSeesYou.mp3'),
+      new Audio('./Sounds/zombieSeesYou2.mp3')
+    ];
+    this.zombieSeesSounds.forEach(sound => sound.volume = 0.5);
     
     this.pickupSounds = [
       new Audio('./Sounds/item1.mp3'),
@@ -149,9 +152,10 @@ export default class AudioManager {
       }
     }, ZOMBIE_HEARD_DELAY);
   }
-  // when a zombie that wasn't after you sees you, more of them don't start it over
+  // when a zombie that wasn't after you sees you, one at a time
   playZombieSees() {
-    if (!isPlaying(this.zombieSees)) this.zombieSees.play();
+    if (this.zombieSeesSounds.some(isPlaying)) return;
+    this.zombieSeesSounds[getRand(0, this.zombieSeesSounds.length - 1)].play();
   }
   playFloorSound(floor, kind) {
     const sounds = (this.floorSounds[floor] ?? this.floorSounds.ground)[kind];

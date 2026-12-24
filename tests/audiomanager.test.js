@@ -134,7 +134,7 @@ test('picking up an item plays one of its sounds at random', async t => {
   assert.deepEqual(played, ['./Sounds/item1.mp3', './Sounds/item2.mp3']);
 });
 
-test('the sound of a zombie seeing you does not start over', async () => {
+test('one random sound at a time when a zombie sees you', async t => {
   const played = [];
   globalThis.Audio = class {
     constructor(src) { this.src = src; this.paused = true; this.ended = false; }
@@ -142,10 +142,13 @@ test('the sound of a zombie seeing you does not start over', async () => {
   };
   const { default: AudioManager } = await import('../AudioManager.js');
   const audio = new AudioManager();
+  let roll = 0;
+  t.mock.method(Math, 'random', () => roll);
   audio.playZombieSees();
+  roll = 0.999;
   audio.playZombieSees();
-  assert.deepEqual(played, ['./Sounds/zombieSeesYou.mp3']);
-  audio.zombieSees.ended = true;
+  assert.deepEqual(played, ['./Sounds/zombieSeesYou.mp3'], 'the first one is still playing');
+  audio.zombieSeesSounds[0].ended = true;
   audio.playZombieSees();
-  assert.equal(played.length, 2);
+  assert.deepEqual(played, ['./Sounds/zombieSeesYou.mp3', './Sounds/zombieSeesYou2.mp3']);
 });
