@@ -26,6 +26,14 @@ export default class Entity {
   canReach(location) {
     return this.loc.distMax(location) <= this.reach && !this.loc.isDiagonalBlocked(location, this.colMap);
   }
+  // if it's already after you or a noise
+  get isAlert() {
+    return false;
+  }
+  // dangerous ones have their own sound when they hear you
+  get isDangerous() {
+    return false;
+  }
   // called when there is a loud noise, returns true if it heard it.
   // does nothing unless the entity type cares
   hear(location) {

@@ -165,7 +165,7 @@ test('a sound tells you that a zombie heard your shot', () => {
 });
 
 test('no sound if only a cow heard it, or if the shot killed the only listener', () => {
-  const played = game => game.audio.played.includes('playZombieHeard');
+  const played = game => game.audio.played.some(sound => sound.startsWith('playZombieHeard'));
   const withCow = createGame();
   withCow.entitiesArray.pop(); // the zombie
   withCow.press('E', 'F');

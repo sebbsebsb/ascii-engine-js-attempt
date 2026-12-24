@@ -24,9 +24,12 @@ export default class EntityHandler{
       }
     }
   }
-  // returns everyone who heard it
+  // returns who heard it and wasn't already alert
   makeNoise(loc) {
-    return this.entitiesArray.filter(entity => entity.health > 0 && entity.hear(loc));
+    return this.entitiesArray.filter(entity => {
+      const wasAlert = entity.isAlert;
+      return entity.health > 0 && entity.hear(loc) && !wasAlert;
+    });
   }
   // gets nearest entity to target
   getNearestEntity(target) {

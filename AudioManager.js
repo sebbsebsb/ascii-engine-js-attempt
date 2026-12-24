@@ -4,6 +4,8 @@ const FOOTSTEP_COOLDOWN = 200; // ms between footstep sounds, so holding a key d
 const ZOMBIE_HEARD_DELAY = 600; // ms after the shot, so the gunshot doesn't drown it out
 const CASING_DELAY = 400; // ms between a shot and its casing hitting the floor
 
+const isPlaying = sound => !sound.paused && !sound.ended;
+
 export default class AudioManager {
   constructor() {
     // by floor type, 'ground' is everything without a floor. every floor needs both kinds
@@ -71,6 +73,8 @@ export default class AudioManager {
     
     this.zombieHeard = new Audio('./Sounds/ZombieHeardthat.mp3');
     this.zombieHeard.volume = 0.5;
+    this.dangerousZombieHeard = new Audio('./Sounds/ZombieHeardthat2.mp3');
+    this.dangerousZombieHeard.volume = 0.5;
     
     this.pickup = new Audio('./Sounds/item1.wav');
     this.pickup.volume = 0.4;
@@ -110,11 +114,18 @@ export default class AudioManager {
   playCasing(floor) {
     setTimeout(() => this.playFloorSound(floor, 'casings'), CASING_DELAY);
   }
-  // it takes almost 8 seconds, so more shots don't start it over
-  playZombieHeard() {
+  // these are long, so more shots don't start them over. the dangerous one matters more,
+  // so it cuts off the normal one and not the other way around
+  playZombieHeard(isDangerous) {
     setTimeout(() => {
-      const isPlaying = !this.zombieHeard.paused && !this.zombieHeard.ended;
-      if (!isPlaying) this.zombieHeard.play();
+      if (isPlaying(this.dangerousZombieHeard)) return;
+      if (isDangerous) {
+        this.zombieHeard.pause();
+        this.zombieHeard.currentTime = 0;
+        this.dangerousZombieHeard.play();
+      } else if (!isPlaying(this.zombieHeard)) {
+        this.zombieHeard.play();
+      }
     }, ZOMBIE_HEARD_DELAY);
   }
   playFloorSound(floor, kind) {

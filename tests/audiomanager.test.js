@@ -86,22 +86,34 @@ test('the casing lands a moment after the shot, and sounds like the floor', asyn
   }
 });
 
-test('the zombie sound comes after the shot and does not start over', async t => {
+test('zombie sounds come after the shot, do not start over, and the dangerous one wins', async t => {
   t.mock.timers.enable({apis: ['setTimeout']});
   const played = [];
   globalThis.Audio = class {
     constructor(src) { this.src = src; this.paused = true; this.ended = false; }
-    play() { played.push(this.src); this.paused = false; }
+    play() { played.push(this.src.match(/\w+(?=\.mp3)/)[0]); this.paused = false; }
+    pause() { this.paused = true; }
   };
   const { default: AudioManager } = await import('../AudioManager.js');
   const audio = new AudioManager();
-  audio.playZombieHeard();
+  const [normal, dangerous] = ['ZombieHeardthat', 'ZombieHeardthat2'];
+  audio.playZombieHeard(false);
   assert.equal(played.length, 0);
-  audio.playZombieHeard();
+  audio.playZombieHeard(false);
   t.mock.timers.tick(1000);
-  assert.deepEqual(played, ['./Sounds/ZombieHeardthat.mp3']);
-  audio.zombieHeard.ended = true;
-  audio.playZombieHeard();
+  assert.deepEqual(played, [normal]);
+  
+  audio.playZombieHeard(true);
   t.mock.timers.tick(1000);
-  assert.equal(played.length, 2);
+  assert.deepEqual(played, [normal, dangerous]);
+  assert.equal(audio.zombieHeard.paused, true);
+  
+  audio.playZombieHeard(false);
+  audio.playZombieHeard(true);
+  t.mock.timers.tick(1000);
+  assert.equal(played.length, 2, 'nothing interrupts the dangerous one');
+  audio.dangerousZombieHeard.ended = true;
+  audio.playZombieHeard(false);
+  t.mock.timers.tick(1000);
+  assert.deepEqual(played, [normal, dangerous, normal]);
 });

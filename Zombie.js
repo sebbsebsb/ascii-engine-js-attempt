@@ -18,6 +18,9 @@ export default class Zombie extends Entity {
   get noiseMemory() {
     return 100; // turns before it gives up looking for a noise
   }
+  get isAlert() {
+    return this.investigating !== null;
+  }
   render() {
     switch (this.state) {
       case 'idle': return 'zz';

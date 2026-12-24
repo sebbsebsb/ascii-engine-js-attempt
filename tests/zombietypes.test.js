@@ -68,3 +68,23 @@ test('the new zombies are saved with what they heard', () => {
     assert.deepEqual(loaded.investigating, zombie.investigating);
   }
 });
+
+test('hunters have their own sound, and only zombies that were not alert yet count', () => {
+  for (const [number, sound] of [['1', 'playZombieHeard false'], ['3', 'playZombieHeard false'], ['4', 'playZombieHeard true']]) {
+    const {zombie, press, audio} = createWith(number, 30, 0);
+    const sounds = () => audio.played.filter(name => name.startsWith('playZombieHeard'));
+    zombie.decideMove = () => {};
+    press('E', 'F', 'F');
+    assert.deepEqual(sounds(), [sound], 'only the first shot');
+    zombie.investigating = null; // gave up
+    press('F');
+    assert.deepEqual(sounds(), [sound, sound]);
+  }
+});
+
+test('a hunter that hears you together with normal zombies plays its own sound', () => {
+  const game = createWith('4', 30, 0);
+  new Spawner(game).spawn(20, 0, 'entity', '1');
+  game.press('E', 'F');
+  assert.deepEqual(game.audio.played.filter(name => name.startsWith('playZombieHeard')), ['playZombieHeard true']);
+});
