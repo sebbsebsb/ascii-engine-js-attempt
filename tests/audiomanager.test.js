@@ -75,7 +75,7 @@ test('the casing lands a moment after the shot, and sounds like the floor', asyn
   };
   const { default: AudioManager } = await import('../AudioManager.js');
   const audio = new AudioManager();
-  for (const [floor, sound] of [['wood', /casingWood/], [undefined, /casingGround/]]) {
+  for (const [floor, sound] of [['wood', /woodCasing/], [undefined, /groundCasing/]]) {
     played.length = 0;
     audio.playCasing(floor);
     t.mock.timers.tick(200);
