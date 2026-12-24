@@ -26,6 +26,10 @@ export default class Entity {
   canReach(location) {
     return this.loc.distMax(location) <= this.reach && !this.loc.isDiagonalBlocked(location, this.colMap);
   }
+  // if it's out to hurt you
+  get isEnemy() {
+    return false;
+  }
   // if it's already after you or a noise
   get isAlert() {
     return false;

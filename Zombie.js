@@ -21,6 +21,9 @@ export default class Zombie extends Entity {
   get noiseMemory() {
     return 100; // turns before it gives up looking for a noise
   }
+  get isEnemy() {
+    return true;
+  }
   get isAlert() {
     return this.investigating !== null;
   }

@@ -138,8 +138,13 @@ export default class Renderer {
     const gun = this.player.objectEquipped;
     return [
       '\u2550\u2550\u2550\u2550\u2550\u2550WEAPON\u2550\u2550\u2550\u2550\u2550\u2550',
-      ...(gun ? gun.getInfo() : ['UNARMED'])
+      ...(gun ? gun.getInfo() : ['UNARMED']),
+      ...(gun && this.isEnemyInRange(gun) ? ['ENEMY IN RANGE'] : [])
     ];
+  }
+  // if there is an enemy the gun could hit from here, so not behind a wall
+  isEnemyInRange(gun) {
+    return this.entityHandler.getTargets(this.glob, gun).some(target => target.isEnemy);
   }
   // flash screen then update
   flash() {
