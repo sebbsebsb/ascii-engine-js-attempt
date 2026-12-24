@@ -81,7 +81,9 @@ export function createGame() {
     return saveMenus.openDelete();
   }, audio);
   const saveMenus = new SaveMenus({storage, toggle, mainMenu, audio});
+  const restarts = []; // one entry for every restart
   const keyHandler = new KeyHandler({
+    restart: () => restarts.push('restart'),
     glob, FCglob: new Vector(), colMap, renderer: {draw() {}}, toggle, mainMenu, audio,
     entityHandler, inventory, player, effects, combatVisuals, groundItems, vats, floors, portals, WORLDMAPSIZE
   });
@@ -89,6 +91,6 @@ export function createGame() {
   
   return {
     glob, colMap, effects, items, audio, player, toggle, entitiesArray, entityHandler,
-    invArr, inventory, spareMag, gunMag, gun, bullets, groundItems, itemConfig, storage, mainMenu, press, vats, combatVisuals, world, floors, builder, portals
+    invArr, inventory, spareMag, gunMag, gun, bullets, groundItems, itemConfig, storage, mainMenu, press, vats, combatVisuals, world, floors, builder, portals, restarts
   };
 }

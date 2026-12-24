@@ -60,3 +60,14 @@ test('shift + r with no mag in the gun does not crash', () => {
   press('R');
   assert.equal(gun.mag, spareMag);
 });
+
+test('r restarts the game, but only when dead and not in the main menu', () => {
+  const {press, player, restarts} = createGame();
+  press('r', 'R');
+  assert.equal(restarts.length, 0, 'alive');
+  player.hurt(999);
+  press('Escape', 'r');
+  assert.equal(restarts.length, 0, 'in the main menu');
+  press('Escape', 'r', 'R');
+  assert.equal(restarts.length, 2);
+});

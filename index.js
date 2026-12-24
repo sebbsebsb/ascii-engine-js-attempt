@@ -163,7 +163,8 @@ function initThird() {
     vats,
     floors,
     portals,
-    WORLDMAPSIZE
+    WORLDMAPSIZE,
+    restart: () => location.reload() // loads the map again, saves are kept
   }); // key hander
   
   return {entityHandler, renderer, keyHandler}

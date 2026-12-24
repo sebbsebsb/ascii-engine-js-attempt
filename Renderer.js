@@ -215,6 +215,7 @@ export default class Renderer {
     const middle = Math.floor(rows.length / 2);
     rows[middle - 1] = this.writeInMiddle(rows[middle - 1], 'YOU DIED RIP');
     rows[middle + 1] = this.writeInMiddle(rows[middle + 1], 'ESC: LOAD A SAVE');
+    rows[middle + 2] = this.writeInMiddle(rows[middle + 2], 'R: RESTART');
     this.showRows(rows, this.glob);
   }
   // replaces the middle of a row with the text and some space around it

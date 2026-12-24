@@ -7,6 +7,7 @@ shift + v: vats, pick your target (sniper only)
 f: pick up item
 esc or tilde (~): open menu
 e: open inventory
+r (when dead): restart from the beginning, your saves are kept
 a and d (in the inventory): switch between all, guns, mags, bullets, mods, meds and melee
 
 FIGHTING:

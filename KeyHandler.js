@@ -22,7 +22,8 @@ export default class KeyHandler {
     vats,
     floors,
     portals,
-    WORLDMAPSIZE
+    WORLDMAPSIZE,
+    restart
   }) {
     this.glob = glob;
     this.FCglob = FCglob;
@@ -41,6 +42,7 @@ export default class KeyHandler {
     this.floors = floors;
     this.portals = portals;
     this.WORLDMAPSIZE = WORLDMAPSIZE;
+    this.restart = restart; // starts the game over
   }
   
   
@@ -57,8 +59,9 @@ export default class KeyHandler {
     const wasFrozen = this.toggle.isFrozen;
     let firedInVats = false;
     if (this.player.isDead && !wasInMainMenu) {
-      // the main menu is the only thing that works when dead
+      // only these work when dead
       if (key === 'Escape') this.openMainMenu();
+      if (key === 'r' || key === 'R') return this.restart();
     } else if (gameState === 'game') {
       // this.toggle.pause = false;
       
