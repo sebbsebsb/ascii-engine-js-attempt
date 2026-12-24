@@ -35,6 +35,7 @@ export default class Renderer {
     effects,
     items,
     groundItems,
+    portals,
     player,
     vats,
     combatVisuals
@@ -51,6 +52,7 @@ export default class Renderer {
     this.effects = effects;
     this.items = items;
     this.groundItems = groundItems;
+    this.portals = portals;
     this.player = player;
     this.vats = vats;
     this.combatVisuals = combatVisuals;
@@ -342,6 +344,11 @@ export default class Renderer {
       return this.items.get(key);
     }
     
+    
+    // render portals
+    if (this.portals.map.has(key)) {
+      return '()';
+    }
     
     // render map
     if (this.world.has(key)) {

@@ -12,6 +12,7 @@ import Gun from '../Gun.js';
 import Inventory from '../Inventory.js';
 import KeyHandler from '../KeyHandler.js';
 import Menu from '../Menu.js';
+import Portals from '../Portals.js';
 import SaveMenus from '../SaveMenus.js';
 import Storage from '../Storage.js';
 import Vats from '../Vats.js';
@@ -45,6 +46,7 @@ export function createGame() {
   const effects = new Map();
   const items = new Map();
   const groundItems = new GroundItems();
+  const portals = new Portals();
   const audio = fakeAudio();
   const player = new Player(150);
   const combatVisuals = new CombatVisuals(glob, effects);
@@ -81,12 +83,12 @@ export function createGame() {
   const saveMenus = new SaveMenus({storage, toggle, mainMenu, audio});
   const keyHandler = new KeyHandler({
     glob, FCglob: new Vector(), colMap, renderer: {draw() {}}, toggle, mainMenu, audio,
-    entityHandler, inventory, player, effects, combatVisuals, groundItems, vats, floors, WORLDMAPSIZE
+    entityHandler, inventory, player, effects, combatVisuals, groundItems, vats, floors, portals, WORLDMAPSIZE
   });
   const press = (...keys) => keys.forEach(key => keyHandler.handleKey(key));
   
   return {
     glob, colMap, effects, items, audio, player, toggle, entitiesArray, entityHandler,
-    invArr, inventory, spareMag, gunMag, gun, bullets, groundItems, itemConfig, storage, mainMenu, press, vats, combatVisuals, world, floors, builder
+    invArr, inventory, spareMag, gunMag, gun, bullets, groundItems, itemConfig, storage, mainMenu, press, vats, combatVisuals, world, floors, builder, portals
   };
 }

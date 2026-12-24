@@ -86,6 +86,12 @@ export default class CombatVisuals {
   pickedUp() {
     this.printWordsOnScreen('PICKED UP');
   }
+  teleported() {
+    this.printWordsOnScreen('TELEPORTED');
+  }
+  noExit() {
+    this.printWordsOnScreen('NO EXIT');
+  }
   click() {
     this.printWordsOnScreen('CLICK');
   }

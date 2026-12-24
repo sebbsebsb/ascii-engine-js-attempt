@@ -25,6 +25,7 @@ they are kept in your browser, so another browser has its own saves
 MAKING MAPS:
 open MapStuff/MapImporter.xlsm and allow macros
 paint cells: the color is the type and the number says which one (see the Spawn Guide sheet)
+portals (purple): two cells with the same number take you to each other
 run the macro ExportMap on your map sheet, then refresh the game
 
 CREDITS:

@@ -20,6 +20,7 @@ export default class KeyHandler {
     groundItems,
     vats,
     floors,
+    portals,
     WORLDMAPSIZE
   }) {
     this.glob = glob;
@@ -37,6 +38,7 @@ export default class KeyHandler {
     this.groundItems = groundItems;
     this.vats = vats;
     this.floors = floors;
+    this.portals = portals;
     this.WORLDMAPSIZE = WORLDMAPSIZE;
   }
   
@@ -376,6 +378,19 @@ export default class KeyHandler {
         // go back to handleBasics() check toggles etc
         break;
     }
-    if (moved && !this.toggle.freeCam) this.audio.playFootstep(this.floors.get(glob.toString()));
+    if (moved && !this.toggle.freeCam) {
+      this.audio.playFootstep(this.floors.get(glob.toString()));
+      this.usePortal(glob);
+    }
+  }
+  // only stepping onto a portal uses it, so you don't go straight back from the other side
+  usePortal(glob) {
+    if (!this.portals.has(glob)) return;
+    const exit = this.portals.getExit(glob);
+    if (!exit) return this.combatVisuals.noExit();
+    
+    glob.update(exit);
+    this.audio.play('teleport');
+    this.combatVisuals.teleported();
   }
 }

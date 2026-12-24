@@ -11,6 +11,7 @@ import EntityHandler from "./EntityHandler.js";
 import Inventory from "./Inventory.js";
 import Spawner from "./Spawner.js";
 import GroundItems from "./GroundItems.js";
+import Portals from "./Portals.js";
 import Player from "./Player.js";
 import CombatVisuals from "./CombatVisuals.js";
 import Vats from "./Vats.js";
@@ -27,7 +28,7 @@ const WIDTH = 33;
 const HEIGHT = 25;
 const WORLDMAPSIZE = 500; // half the map, used to fill it with grass and to read the map files
 
-const {glob, FCglob, world, floors, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals} = initCore();
+const {glob, FCglob, world, floors, colMap, audio, effects, toggle, items, groundItems, portals, player, combatVisuals} = initCore();
 
 const entitiesArray = []; // array of entities, filled from the map
 
@@ -91,11 +92,12 @@ function initCore() {
   const toggle = new Toggles(effects, combatVisuals, audio); // toggles like freecam and debug mode
   const items = new Map(); // items map
   const groundItems = new GroundItems(); // items you can pick up
+  const portals = new Portals(); // tiles that teleport you
   
   // Character object
   const player = new Player(153, null, 140);
   
-  return {glob, FCglob, world, floors, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals};
+  return {glob, FCglob, world, floors, colMap, audio, effects, toggle, items, groundItems, portals, player, combatVisuals};
 }
 
 function initSecond() {
@@ -112,7 +114,7 @@ function initSecond() {
   const inventory = new Inventory(invArr, audio); // inv object
 
   const builder = new WorldBuilder(world, colMap, WORLDMAPSIZE, floors);
-  const spawner = new Spawner({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig, builder});
+  const spawner = new Spawner({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig, builder, portals});
   const loader = new MapLoader(builder, spawner, WORLDMAPSIZE);
 
 
@@ -139,6 +141,7 @@ function initThird() {
     effects,
     items,
     groundItems,
+    portals,
     player,
     vats,
     combatVisuals
@@ -159,6 +162,7 @@ function initThird() {
     groundItems,
     vats,
     floors,
+    portals,
     WORLDMAPSIZE
   }); // key hander
   

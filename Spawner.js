@@ -7,8 +7,8 @@ import Mag from './Mag.js';
 import Bullets from './Bullets.js';
 import Gun from './Gun.js';
 
-// in the map spreadsheet the color of a cell is the type (floor, entity, item or start)
-// and the number in it is one of the numbers below.
+// in the map spreadsheet the color of a cell is the type (floor, entity, item, start or portal)
+// and the number in it is one of the numbers below. portals can have any number, see Portals.js.
 // if you add one or change its stats, also update the Spawn Guide sheet in MapImporter.xlsm.
 // don't reuse or change old numbers, or existing maps will change
 
@@ -50,7 +50,7 @@ const GUN_STATS = {
 };
 
 export default class Spawner {
-  constructor({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig, builder}) {
+  constructor({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig, builder, portals}) {
     this.glob = glob;
     this.colMap = colMap;
     this.player = player;
@@ -59,6 +59,7 @@ export default class Spawner {
     this.inventory = inventory;
     this.itemConfig = itemConfig;
     this.builder = builder;
+    this.portals = portals;
   }
   
   // a mistake in the map skips that spawn, so the rest of the game still works
@@ -78,6 +79,10 @@ export default class Spawner {
           break;
         case 'start':
           this.giveToPlayer(this.createItem(number));
+          break;
+        case 'portal':
+          if (!/^\d+$/.test(number)) throw new Error('portals need a number');
+          this.portals.place(loc, Number(number));
           break;
         default:
           throw new Error('unknown type');

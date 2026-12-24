@@ -82,6 +82,9 @@ export default class AudioManager {
     this.pickup = new Audio('./Sounds/item1.wav');
     this.pickup.volume = 0.4;
     
+    this.teleport = new Audio('./Sounds/tonehi.wav');
+    this.teleport.volume = 0.3;
+    
   }
   
   play(soundName) {
@@ -99,6 +102,11 @@ export default class AudioManager {
       case 'pickup':
         this.pickup.currentTime = 0;
         this.pickup.play();
+        break;
+        
+      case 'teleport':
+        this.teleport.currentTime = 0;
+        this.teleport.play();
         break;
         
       default:
