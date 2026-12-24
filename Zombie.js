@@ -1,5 +1,7 @@
 import Entity from "./Entity.js";
 
+const SIGHT_RANGE = 10; // average of the x and y distance, like gun range
+
 export default class Zombie extends Entity {
   constructor(maxHealth, loc, colMap, glob, damage, health) {
     super(maxHealth, loc, colMap, glob, damage, health);
@@ -30,9 +32,14 @@ export default class Zombie extends Entity {
     }
   }
   
+  // walls block sight, but not hearing
+  canSeePlayer() {
+    return this.glob.distAvg(this.loc) < SIGHT_RANGE && this.loc.canSee(this.glob, this.colMap);
+  }
+  
   // AI
   decideMove() {
-    if (this.glob.distAvg(this.loc) < 10) { // he sees you
+    if (this.canSeePlayer()) {
       this.state = 'chasing';
       this.investigating = null;
       switch (Math.ceil(Math.random() * 2)) {

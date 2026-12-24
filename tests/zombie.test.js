@@ -104,3 +104,21 @@ test('zombies can still go around a single corner and attack past it', () => {
   assert.ok(zombie.moveTowardLoc(glob));
   assert.equal(zombie.loc.toString(), '0,0');
 });
+
+test('zombies cannot see you through a wall, but still hear you', t => {
+  t.mock.method(Math, 'random', () => 0.9); // always chases when it can
+  const {zombie, colMap, entityHandler, glob} = createZombie(5, 0);
+  colMap.set('2,0', true);
+  zombie.decideMove();
+  assert.equal(zombie.state, 'idle');
+  
+  zombie.loc.update({x: 5, y: 0});
+  entityHandler.makeNoise(glob);
+  zombie.decideMove();
+  assert.equal(zombie.state, 'investigating');
+  
+  zombie.loc.update({x: 5, y: 0});
+  colMap.clear();
+  zombie.decideMove();
+  assert.equal(zombie.state, 'chasing');
+});
