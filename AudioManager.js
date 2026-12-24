@@ -155,6 +155,9 @@ export default class AudioManager {
       case '.308':
         this.play9mmGunshot(0.6, volume); // the same sound but deeper, until it has its own
         break;
+      case '.50':
+        this.play9mmGunshot(0.8, volume); // same here
+        break;
       
       default:
         console.warn('unknown gun type');
@@ -164,7 +167,8 @@ export default class AudioManager {
   playEject(gunType) {
     switch (gunType) {
       case '9mm':
-      case '.308': // has no sounds of its own yet
+      case '.308': // these have no sounds of their own yet
+      case '.50':
         this.play9mmEject();
         break;
       
@@ -176,7 +180,8 @@ export default class AudioManager {
   playClick(gunType) {
     switch (gunType) {
       case '9mm':
-      case '.308': // has no sounds of its own yet
+      case '.308': // these have no sounds of their own yet
+      case '.50':
         this.play9mmClick();
         break;
       
@@ -188,7 +193,8 @@ export default class AudioManager {
   playReload(gunType) {
     switch (gunType) {
       case '9mm':
-      case '.308': // has no sounds of its own yet
+      case '.308': // these have no sounds of their own yet
+      case '.50':
         this.play9mmReload();
         break;
         

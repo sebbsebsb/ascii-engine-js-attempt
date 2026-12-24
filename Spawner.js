@@ -45,14 +45,19 @@ const ITEMS = {
   16: {kind: 'bullets', type: '.308', bullets: 10},
   17: {kind: 'silencer', shots: 20},
   18: {kind: 'healing', name: 'BANDAGE', percent: 50},
-  19: {kind: 'healing', name: 'MED KIT', percent: 100}
+  19: {kind: 'healing', name: 'MED KIT', percent: 100},
+  20: {kind: 'gun', type: '.50', mag: {size: 7, bullets: 7}},
+  21: {kind: 'mag', type: '.50', size: 7, bullets: 7},
+  22: {kind: 'mag', type: '.50', size: 7, bullets: 0},
+  23: {kind: 'bullets', type: '.50', bullets: 10}
 };
 
 // stats of each gun, by ammo type. loudness is how many tiles away a normal zombie hears it.
 // new ammo types also need sounds in AudioManager.js
 const GUN_STATS = {
   '9mm': {name: 'BERETTA M9', magType: '9mm', damage: 10, range: 5, accuracy: 95, reliability: 95, loudness: 40, hasVats: false, reloadTime: 5},
-  '.308': {name: 'REMINGTON 700', magType: '.308', damage: 50, range: 15, accuracy: 98, reliability: 98, loudness: 80, hasVats: true, reloadTime: 8}
+  '.308': {name: 'REMINGTON 700', magType: '.308', damage: 50, range: 15, accuracy: 98, reliability: 98, loudness: 80, hasVats: true, reloadTime: 8},
+  '.50': {name: 'DEAGLE', magType: '.50', damage: 50, range: 6, accuracy: 90, reliability: 90, loudness: 50, hasVats: false, reloadTime: 5}
 };
 
 export default class Spawner {
