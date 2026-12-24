@@ -7,6 +7,7 @@ import Mag from './Mag.js';
 import Bullets from './Bullets.js';
 import Gun from './Gun.js';
 import Silencer from './Silencer.js';
+import Healing from './Healing.js';
 
 // in the map spreadsheet the color of a cell is the type (floor, entity, item, start or portal)
 // and the number in it is one of the numbers below. portals can have any number, see Portals.js.
@@ -42,7 +43,9 @@ const ITEMS = {
   14: {kind: 'mag', type: '.308', size: 5, bullets: 5},
   15: {kind: 'mag', type: '.308', size: 5, bullets: 0},
   16: {kind: 'bullets', type: '.308', bullets: 10},
-  17: {kind: 'silencer', shots: 20}
+  17: {kind: 'silencer', shots: 20},
+  18: {kind: 'healing', name: 'BANDAGE', percent: 50},
+  19: {kind: 'healing', name: 'MED KIT', percent: 100}
 };
 
 // stats of each gun, by ammo type. loudness is how many tiles away a normal zombie hears it.
@@ -127,6 +130,8 @@ export default class Spawner {
         return new Bullets([], this.itemConfig, item.type, item.bullets);
       case 'silencer':
         return new Silencer([], this.itemConfig, item.shots);
+      case 'healing':
+        return new Healing([], this.itemConfig, item.name, item.percent);
       default:
         throw new Error('unknown item number');
     }

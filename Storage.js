@@ -7,6 +7,7 @@ import Mag from './Mag.js';
 import Bullets from './Bullets.js';
 import Gun from './Gun.js';
 import Silencer from './Silencer.js';
+import Healing from './Healing.js';
 
 const SAVE_PREFIX = 'ascii-engine-save:'; // every save has its own key: this and a number
 const OLD_SAVE_KEY = 'ascii-engine-save'; // from when there was only one save
@@ -222,6 +223,10 @@ export default class Storage {
       const {maxShots, shotsLeft} = item;
       return {kind: 'silencer', maxShots, shotsLeft};
     }
+    if (item instanceof Healing) {
+      const {name, percent} = item;
+      return {kind: 'healing', name, percent};
+    }
     if (item instanceof Gun) {
       const {name, damage, range, accuracy, reliability, loudness, hasVats, magType, reloadTime} = item;
       const {bulletInChamber, jammed, equipped} = item;
@@ -295,6 +300,8 @@ export default class Storage {
         return new Bullets(invArr, this.itemConfig, saved.type, saved.amount);
       case 'silencer':
         return new Silencer(invArr, this.itemConfig, saved.maxShots, saved.shotsLeft);
+      case 'healing':
+        return new Healing(invArr, this.itemConfig, saved.name, saved.percent);
       case 'gun': {
         const mag = saved.mag ? this.unpackItem([], saved.mag) : null;
         return new Gun(invArr, this.itemConfig, saved, {...saved, mag});

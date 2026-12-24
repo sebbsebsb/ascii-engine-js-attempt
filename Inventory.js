@@ -1,6 +1,7 @@
 import TabMenu from "./TabMenu.js";
 import Bullets from "./Bullets.js";
 import Gun from "./Gun.js";
+import Healing from "./Healing.js";
 import Mag from "./Mag.js";
 import Silencer from "./Silencer.js";
 
@@ -9,7 +10,8 @@ const TABS = [
   {name: 'GUNS', filter: item => item instanceof Gun},
   {name: 'MAGS', filter: item => item instanceof Mag},
   {name: 'BULLETS', filter: item => item instanceof Bullets},
-  {name: 'MODS', filter: item => item instanceof Silencer}
+  {name: 'MODS', filter: item => item instanceof Silencer},
+  {name: 'MEDS', filter: item => item instanceof Healing}
 ];
 
 export default class Inventory{

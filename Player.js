@@ -13,6 +13,13 @@ export default class Player{
   unequip() {
     this.objectEquipped = null;
   }
+  // gives back a part of the full health, returns how much that was
+  heal(percent) {
+    if (this.isDead) return 0;
+    const before = this.health;
+    this.health = Math.min(this.maxHealth, before + Math.round(this.maxHealth * percent / 100));
+    return this.health - before;
+  }
   hurt(amount) {
     this.health -= amount;
     if (this.health <= 0) {
