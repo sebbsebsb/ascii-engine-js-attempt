@@ -101,6 +101,7 @@ export default class KeyHandler {
       const attacker = this.entityHandler.update();
       // this is the only place where tick is updated
       this.toggle.update();
+      if (this.entityHandler.spottedBy) this.audio.playZombieSees();
       if (attacker && !this.player.isDead) this.startCombat(attacker);
     }
     // closing a menu goes back to the fight

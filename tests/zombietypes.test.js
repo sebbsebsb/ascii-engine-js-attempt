@@ -73,7 +73,8 @@ const heardSounds = ({audio}) => audio.played.filter(name => name.startsWith('pl
 
 test('only zombies that were not alert yet count for the sound, whatever type they are', () => {
   for (const number of ['1', '3', '4']) {
-    const {zombie, press, audio} = createWith(number, 15, 0);
+    const {zombie, press, audio, colMap} = createWith(number, 15, 0);
+    colMap.set('5,0', true); // so it can't see you
     zombie.decideMove = () => {};
     press('E', 'F', 'F');
     assert.deepEqual(heardSounds({audio}), ['playZombieHeard 1'], 'only the first shot');

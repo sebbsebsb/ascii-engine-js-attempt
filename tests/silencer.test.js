@@ -21,7 +21,8 @@ test('the sniper is louder than the 9mm', () => {
 });
 
 test('a silencer makes a gun quieter, so zombies have to be closer to hear it', () => {
-  const {press, gun, silencer, spawner, entitiesArray} = createSilenced();
+  const {press, gun, silencer, spawner, entitiesArray, colMap} = createSilenced();
+  colMap.set('5,0', true); // so it can't see you
   spawner.spawn(11, 0, 'entity', '1');
   const [zombie] = entitiesArray;
   zombie.decideMove = () => {};

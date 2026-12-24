@@ -41,3 +41,32 @@ test('walls block their sight, dead zombies and cows do not count', () => {
   entitiesArray[0].hurt(999);
   assert.equal(seen(), undefined);
 });
+
+test('the sound plays when a zombie spots you, but not again while it is after you', t => {
+  t.mock.method(Math, 'random', () => 0.5); // no random steps
+  const {press, colMap, entitiesArray, audio} = createWatched([15], [14]);
+  for (const zombie of entitiesArray) zombie.decideMove = () => {};
+  const sounds = () => audio.played.filter(name => name === 'playZombieSees').length;
+  colMap.set('5,0', true);
+  press('x');
+  assert.equal(sounds(), 0, 'behind a wall');
+  colMap.clear();
+  press('x', 'x');
+  assert.equal(sounds(), 1, 'once for both');
+  colMap.set('5,0', true);
+  press('x');
+  colMap.clear();
+  press('x');
+  assert.equal(sounds(), 1, 'it was still after you');
+  entitiesArray[0].investigating = null;
+  press('x');
+  assert.equal(sounds(), 2, 'it had given up');
+});
+
+test('a zombie that only heard you can still spot you', () => {
+  const {press, glob, entityHandler, entitiesArray, audio} = createWatched([15]);
+  entitiesArray[0].decideMove = () => {};
+  entityHandler.makeNoise(glob, 40);
+  press('x');
+  assert.ok(audio.played.includes('playZombieSees'));
+});

@@ -8,10 +8,12 @@ export default class EntityHandler{
     this.player = player;
     this.combatVisuals = combatVisuals;
     this.colMap = colMap;
+    this.spottedBy = 0; // how many saw you in the last turn that weren't after you yet
   }
   // updates all entities, returns who is on your tile now and wants to fight, or null
   update() {
     let attacker = null;
+    this.spottedBy = 0;
     for (let i = this.entitiesArray.length - 1; i >= 0; i--) {
       const entity = this.entitiesArray[i];
       if (entity.health <= 0) {
@@ -19,8 +21,10 @@ export default class EntityHandler{
         this.items.set(entity.loc.toString(), 'XX');
         this.entitiesArray.splice(i, 1);
       } else {
+        const wasAfterYou = entity.isAfterYou;
         // whoever is about to fight you doesn't wander off
         if (!entity.fightStyle || !entity.canReach(this.glob)) entity.decideMove();
+        if (entity.lookForPlayer() && !wasAfterYou) this.spottedBy++;
         if (!entity.canReach(this.glob)) continue;
         if (entity.fightStyle) {
           attacker = entity; // one at a time, the others have to wait for the next turn

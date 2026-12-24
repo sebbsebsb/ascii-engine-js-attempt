@@ -38,6 +38,14 @@ export default class Entity {
   canSeePlayer() {
     return false;
   }
+  // remembers where you are if it sees you, returns if it does
+  lookForPlayer() {
+    return false;
+  }
+  // if it saw you and didn't give up yet
+  get isAfterYou() {
+    return false;
+  }
   // if it's already after you or a noise
   get isAlert() {
     return false;

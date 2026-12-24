@@ -56,13 +56,21 @@ export default class Zombie extends Entity {
   canSeePlayer() {
     return this.glob.distAvg(this.loc) < SIGHT_RANGE && this.loc.canSee(this.glob, this.colMap);
   }
+  lookForPlayer() {
+    if (!this.canSeePlayer()) return false;
+    
+    this.investigating = {loc: this.glob.clone(), turnsLeft: SIGHT_MEMORY, isNoise: false};
+    this.routeMap = null;
+    return true;
+  }
+  get isAfterYou() {
+    return this.investigating !== null && !this.investigating.isNoise;
+  }
   
   // AI
   decideMove() {
-    if (this.canSeePlayer()) {
+    if (this.lookForPlayer()) {
       this.state = 'chasing';
-      this.investigating = {loc: this.glob.clone(), turnsLeft: SIGHT_MEMORY, isNoise: false};
-      this.routeMap = null;
       switch (Math.ceil(Math.random() * 2)) {
         case 1:
           this.randomMove();
