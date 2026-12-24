@@ -40,6 +40,10 @@ export default class Zombie extends Entity {
     return true;
   }
   
+  isComingToNoise(location, range) {
+    return this.investigating !== null && this.investigating.isNoise && this.investigating.loc.distMax(location) <= range;
+  }
+  
   // walls block sight, but not hearing
   canSeePlayer() {
     return this.glob.distAvg(this.loc) < SIGHT_RANGE && this.loc.canSee(this.glob, this.colMap);

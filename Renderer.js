@@ -118,7 +118,19 @@ export default class Renderer {
     return [
       '\u2550\u2550\u2550\u2550\u2550\u2550PLAYER\u2550\u2550\u2550\u2550\u2550\u2550',
       `HP ${this.player.health}/${this.player.maxHealth}`,
-      ...(item ? ['', 'ON THE GROUND:', item.getShortName(), 'F TO PICK UP'] : [])
+      ...(item ? ['', 'ON THE GROUND:', item.getShortName(), 'F TO PICK UP'] : []),
+      ...this.incomingAlert()
+    ];
+  }
+  // warns about zombies that heard a noise near you and are on their way to it
+  incomingAlert() {
+    const incoming = this.entityHandler.getIncoming(this.glob);
+    if (!incoming.length) return [];
+    return [
+      '',
+      '!!!!! DANGER !!!!!',
+      `${incoming.length} ZOMBIE${incoming.length === 1 ? '' : 'S'} COMING`,
+      `NEAREST: ${this.glob.distMax(incoming[0].loc)} TILES`
     ];
   }
   // add lines here to display in the right panel, 18 characters at most

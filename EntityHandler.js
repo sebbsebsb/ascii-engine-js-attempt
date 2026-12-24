@@ -1,3 +1,5 @@
+const ALERT_RANGE = 15; // tiles between you and a noise to be warned about who is coming to it
+
 export default class EntityHandler{
   constructor(entitiesArray, items, glob, player, combatVisuals, colMap) {
     this.entitiesArray = entitiesArray || [];
@@ -30,6 +32,12 @@ export default class EntityHandler{
       const wasAlert = entity.isAlert;
       return entity.health > 0 && entity.hear(loc) && !wasAlert;
     });
+  }
+  // everyone on their way to a noise close to loc, nearest first
+  getIncoming(loc) {
+    return this.entitiesArray
+      .filter(entity => entity.health > 0 && entity.isComingToNoise(loc, ALERT_RANGE))
+      .sort((a, b) => loc.distMax(a.loc) - loc.distMax(b.loc));
   }
   // gets nearest entity to target
   getNearestEntity(target) {

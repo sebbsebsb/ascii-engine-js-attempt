@@ -30,6 +30,10 @@ export default class Entity {
   get isAlert() {
     return false;
   }
+  // if it's on its way to a noise that was within range tiles of location
+  isComingToNoise(location, range) {
+    return false;
+  }
   // called when there is a loud noise, returns true if it heard it.
   // does nothing unless the entity type cares
   hear(location) {
