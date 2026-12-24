@@ -34,6 +34,10 @@ export default class Entity {
   get isEnemy() {
     return false;
   }
+  // only matters for types that come after you
+  canSeePlayer() {
+    return false;
+  }
   // if it's already after you or a noise
   get isAlert() {
     return false;

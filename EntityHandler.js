@@ -40,6 +40,10 @@ export default class EntityHandler{
       return entity.health > 0 && entity.hear(loc, loudness) && !wasAlert;
     });
   }
+  // how many can see you right now
+  countWatching() {
+    return this.entitiesArray.filter(entity => entity.health > 0 && entity.canSeePlayer()).length;
+  }
   // everyone on their way to a noise close to loc, nearest first
   getIncoming(loc) {
     return this.entitiesArray

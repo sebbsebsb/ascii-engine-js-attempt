@@ -123,8 +123,15 @@ export default class Renderer {
       '\u2550\u2550\u2550\u2550\u2550\u2550PLAYER\u2550\u2550\u2550\u2550\u2550\u2550',
       `HP ${this.player.health}/${this.player.maxHealth}`,
       ...(item ? ['', 'ON THE GROUND:', item.getShortName(), 'F TO PICK UP'] : []),
+      ...this.seenAlert(),
       ...this.incomingAlert()
     ];
+  }
+  // warns about zombies that can see you
+  seenAlert() {
+    const count = this.entityHandler.countWatching();
+    if (!count) return [];
+    return ['', count === 1 ? 'A ZOMBIE SEES YOU!' : `${count} ZOMBIES SEE YOU`];
   }
   // warns about zombies that heard a noise near you and are on their way to it
   incomingAlert() {
