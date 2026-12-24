@@ -180,17 +180,12 @@ export default class Renderer {
   deathScreen() {
     let output = '';
     output += this.topHUD();
-    let n = Math.floor(this.HEIGHT / 2);
-    
-    for (let j = 0; j < n; j++) { // y rows
-      
-      output += txt('YOU DIED RIP', ' ', this.WIDTH);
-      
+    output += txt('YOU DIED RIP', ' ', this.WIDTH);
+    // empty space underneath
+    for (let i = 0; i < Math.floor(this.HEIGHT / 2); i++) {
+      output += txt('', ' ', this.WIDTH);
     }
-    output += txt('', ' ', this.WIDTH);
     output += txt('ESC: LOAD A SAVE', ' ', this.WIDTH);
-    
-    
     
     output += this.bottomHUD(0);
     document.getElementById('grid').textContent = output;

@@ -41,3 +41,14 @@ test('the left panel shows what you are standing on', () => {
   renderer.draw();
   assert.match(screen.leftPanel.textContent, /ON THE GROUND:\n9mm MAG 7\/30\nF TO PICK UP$/);
 });
+
+test('the death screen says it once, with empty space underneath', () => {
+  const {renderer, screen, player} = createScreen();
+  player.hurt(player.health);
+  renderer.draw();
+  const lines = screen.grid.textContent.split('\n').map(line => line.trim());
+  assert.equal(lines.filter(line => line === 'YOU DIED RIP').length, 1);
+  const died = lines.indexOf('YOU DIED RIP');
+  const hint = lines.indexOf('ESC: LOAD A SAVE');
+  assert.deepEqual(lines.slice(died + 1, hint), Array(12).fill(''));
+});
