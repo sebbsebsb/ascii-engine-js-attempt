@@ -8,7 +8,7 @@ const SIGHT_MEMORY = 100; // turns before it gives up looking for where it last 
 export default class Zombie extends Entity {
   constructor(maxHealth, loc, colMap, glob, damage, health) {
     super(maxHealth, loc, colMap, glob, damage, health);
-    this.investigating = null; // {loc, turnsLeft, isNoise} of where it last saw you or heard a noise
+    this.investigating = null; // {loc, turnsLeft, isNoise, sawYou} of where it last saw you or heard a noise
     this.routeMap = null; // the ways to the noise, shared with everyone who heard it
   }
   get name() {
@@ -43,7 +43,7 @@ export default class Zombie extends Entity {
   hear(location, loudness) {
     if (this.loc.distMax(location) > loudness * this.hearing) return false;
     
-    this.investigating = {loc: location.clone(), turnsLeft: this.noiseMemory, isNoise: true};
+    this.investigating = {loc: location.clone(), turnsLeft: this.noiseMemory, isNoise: true, sawYou: this.isAfterYou};
     this.routeMap = null;
     return true;
   }
@@ -59,12 +59,12 @@ export default class Zombie extends Entity {
   lookForPlayer() {
     if (!this.canSeePlayer()) return false;
     
-    this.investigating = {loc: this.glob.clone(), turnsLeft: SIGHT_MEMORY, isNoise: false};
+    this.investigating = {loc: this.glob.clone(), turnsLeft: SIGHT_MEMORY, isNoise: false, sawYou: true};
     this.routeMap = null;
     return true;
   }
   get isAfterYou() {
-    return this.investigating !== null && !this.investigating.isNoise;
+    return this.investigating !== null && this.investigating.sawYou;
   }
   
   // AI

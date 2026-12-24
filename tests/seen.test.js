@@ -70,3 +70,25 @@ test('a zombie that only heard you can still spot you', () => {
   press('x');
   assert.ok(audio.played.includes('playZombieSees'));
 });
+
+test('a shot does not make zombies that are after you spot you again', () => {
+  for (const number of ['1', '3', '4']) {
+    const {press, colMap, storage, audio, entitiesArray} = createWatched([15, number]);
+    entitiesArray[0].decideMove = () => {};
+    const sounds = () => audio.played.filter(name => name === 'playZombieSees').length;
+    press('E');
+    assert.equal(sounds(), 1);
+    press('F', 'F');
+    assert.equal(sounds(), 1, 'it kept seeing you');
+    
+    colMap.set('5,0', true);
+    press('F');
+    storage.save('TEST');
+    storage.load(storage.list()[0].key);
+    entitiesArray[0].decideMove = () => {};
+    assert.ok(entitiesArray[0].investigating.isNoise, 'it goes to the noise');
+    colMap.clear();
+    press('x');
+    assert.equal(sounds(), 1, 'it was still after you');
+  }
+});
