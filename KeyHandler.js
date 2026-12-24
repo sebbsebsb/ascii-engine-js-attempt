@@ -200,7 +200,7 @@ export default class KeyHandler {
       if (hit) this.toggle.startFlash(hit.health <= 0);
       // the ones that just got shot dead don't count
       const alerted = newListeners.filter(entity => entity.health > 0);
-      if (alerted.length) this.audio.playZombieHeard(alerted.some(entity => entity.isDangerous));
+      if (alerted.length) this.audio.playZombieHeard(alerted.length);
     } else if (gun.jammed) {
       this.combatVisuals.jammed();
     } else {

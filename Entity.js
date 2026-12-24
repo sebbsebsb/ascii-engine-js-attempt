@@ -30,10 +30,6 @@ export default class Entity {
   get isAlert() {
     return false;
   }
-  // dangerous ones have their own sound when they hear you
-  get isDangerous() {
-    return false;
-  }
   // called when there is a loud noise, returns true if it heard it.
   // does nothing unless the entity type cares
   hear(location) {

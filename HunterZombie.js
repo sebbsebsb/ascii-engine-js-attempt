@@ -5,9 +5,6 @@ export default class HunterZombie extends ToughZombie {
   get name() {
     return 'HUNTER ZOMBIE';
   }
-  get isDangerous() {
-    return true;
-  }
   get hearingRange() {
     return Infinity;
   }
