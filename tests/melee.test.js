@@ -237,3 +237,25 @@ test('the fight screen always has the same size', () => {
   }
   assert.equal(heights.size, 1);
 });
+
+test('cows fight with the stats of the snapping turtle, also only on your tile', () => {
+  const {press, toggle, entitiesArray} = createZombies([1, 0, '2']);
+  const [cow] = entitiesArray;
+  press('x');
+  assert.equal(toggle.combat, null);
+  cow.loc.update({x: 0, y: 0});
+  press('x');
+  assert.equal(toggle.combat.enemy, cow);
+  assert.equal(toggle.combat.style, FIGHT_STYLES.snappingTurtle);
+  assert.equal(cow.maxHealth, 10);
+  
+  const {combat} = toggle;
+  combat.chooseEnemyAction = () => 'CHARGE';
+  press('3', '1');
+  assert.equal(cow.health, 10, 'it always blocks');
+  press('3', '3', '3', '1');
+  assert.equal(combat.enemyBlockDamage, 0, 'three charges break its defense');
+  press('3', '3', '1');
+  assert.equal(cow.health, 0);
+  assert.equal(toggle.combat, null);
+});

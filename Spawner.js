@@ -120,7 +120,7 @@ export default class Spawner {
       case 'zombie':
         return new Zombie(10, loc, this.colMap, this.glob, 10);
       case 'cow':
-        return new Cow(100, loc, this.colMap, this.glob, 5);
+        return new Cow(10, loc, this.colMap, this.glob, 5);
       case 'toughZombie':
         return new ToughZombie(20, loc, this.colMap, this.glob, 10); // 2 shots with the 9mm
       case 'hunterZombie':

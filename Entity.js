@@ -26,7 +26,11 @@ export default class Entity {
   canReach(location) {
     return this.loc.distMax(location) <= this.reach && !this.loc.isDiagonalBlocked(location, this.colMap);
   }
-  // if it's out to hurt you, then it starts a fight when it's on your tile
+  // how it fights when it's on your tile, one of FIGHT_STYLES. without one it just hurts you every turn
+  get fightStyle() {
+    return null;
+  }
+  // if it's out to hurt you
   get isEnemy() {
     return false;
   }

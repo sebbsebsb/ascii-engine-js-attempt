@@ -9,7 +9,7 @@ export default class EntityHandler{
     this.combatVisuals = combatVisuals;
     this.colMap = colMap;
   }
-  // updates all entities, returns the enemy that is on your tile now or null
+  // updates all entities, returns who is on your tile now and wants to fight, or null
   update() {
     let attacker = null;
     for (let i = this.entitiesArray.length - 1; i >= 0; i--) {
@@ -19,10 +19,10 @@ export default class EntityHandler{
         this.items.set(entity.loc.toString(), 'XX');
         this.entitiesArray.splice(i, 1);
       } else {
-        // an enemy that has you doesn't wander off
-        if (!entity.isEnemy || !entity.canReach(this.glob)) entity.decideMove();
+        // whoever is about to fight you doesn't wander off
+        if (!entity.fightStyle || !entity.canReach(this.glob)) entity.decideMove();
         if (!entity.canReach(this.glob)) continue;
-        if (entity.isEnemy) {
+        if (entity.fightStyle) {
           attacker = entity; // one at a time, the others have to wait for the next turn
         } else {
           this.player.hurt(entity.damage);

@@ -23,15 +23,16 @@ test('zombies only get you on your own tile, and then they stay there', () => {
   }
 });
 
-test('other entities still have to be on your tile', () => {
+test('entities that do not fight just hurt you on your tile', () => {
   const {entityHandler, entitiesArray, player} = createGame();
   const [entity] = entitiesArray;
+  Object.defineProperty(entity, 'fightStyle', {value: null});
   entity.decideMove = () => {};
   entity.loc.update({x: 1, y: 0});
   entityHandler.update();
   assert.equal(player.health, 150);
   entity.loc.update({x: 0, y: 0});
-  entityHandler.update();
+  assert.equal(entityHandler.update(), null);
   assert.equal(player.health, 145);
 });
 

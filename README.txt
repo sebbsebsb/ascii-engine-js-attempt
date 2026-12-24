@@ -10,8 +10,8 @@ e: open inventory
 a and d (in the inventory): switch between all, guns, mags, bullets, mods, meds and melee
 
 FIGHTING:
-a fight starts when a zombie is on your tile, one zombie at a time. next to you it can still be shot
-every round you and the zombie both pick one, use 1, 2 and 3 or the menu:
+a fight starts when a zombie or cow is on your tile, one at a time. next to you it can still be shot
+every round you and your enemy both pick one, use 1, 2 and 3 or the menu:
 1 attack: needs a charge. 1 extra charge does double damage, 2 extra do triple damage or break its defense
 2 block: takes damage off its attack, how many you have depends on your weapon
 3 charge: needed to attack
