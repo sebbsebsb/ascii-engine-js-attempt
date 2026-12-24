@@ -18,13 +18,8 @@ export default class AudioManager {
           new Audio('./Sounds/footstepSound4.mp3'),
           new Audio('./Sounds/footstepSound5.mp3')
         ],
-        casings: [ // real casings, see CREDITS.txt
-          new Audio('./Sounds/groundCasing1.wav'),
-          new Audio('./Sounds/groundCasing2.wav'),
-          new Audio('./Sounds/groundCasing3.wav'),
-          new Audio('./Sounds/groundCasing4.wav'),
-          new Audio('./Sounds/groundCasing5.wav')
-        ]
+        casings: [new Audio('./Sounds/groundCasing1.mp3')],
+        casingVolume: 1 // it's a quiet recording
       },
       wood: {
         footsteps: [ // from Minetest, see CREDITS.txt
@@ -37,12 +32,13 @@ export default class AudioManager {
           new Audio('./Sounds/woodCasing3.wav'),
           new Audio('./Sounds/woodCasing4.wav'),
           new Audio('./Sounds/woodCasing5.wav')
-        ]
+        ],
+        casingVolume: 0.7
       }
     };
-    for (const {footsteps, casings} of Object.values(this.floorSounds)) {
+    for (const {footsteps, casings, casingVolume} of Object.values(this.floorSounds)) {
       footsteps.forEach(sound => sound.volume = 0.3);
-      casings.forEach(sound => sound.volume = 0.7);
+      casings.forEach(sound => sound.volume = casingVolume);
     }
     this.lastFootstep = -Infinity; // when the last footstep played
     

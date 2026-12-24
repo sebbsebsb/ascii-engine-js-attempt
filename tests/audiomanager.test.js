@@ -63,6 +63,7 @@ test('every floor has a look, footsteps and casing sounds of its own', async () 
     if (floor !== 'ground') assert.equal(FLOOR_TILES[floor]?.length, 2, `${floor} look`);
     assert.ok(floorSounds[floor]?.footsteps?.length, `${floor} footsteps`);
     assert.ok(floorSounds[floor]?.casings?.length, `${floor} casings`);
+    assert.ok(floorSounds[floor].casingVolume > 0 && floorSounds[floor].casingVolume <= 1, `${floor} casing volume`);
   }
 });
 
