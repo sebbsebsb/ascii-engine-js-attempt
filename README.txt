@@ -1,8 +1,11 @@
 CCONSTROLS:
 WASD or arrow keys move
-shift + e: chamber a round
+shift + e: chamber a round, also clears a jam
 shift + f: fire
-esc: open menu
+shift + r: reload
+shift + v: vats, pick your target (sniper only)
+f: pick up item
+esc or tilde (~): open menu
 e: open invetnory
 
 1: debug mode
@@ -14,6 +17,15 @@ Mac: double-click play-mac.command (needs Python 3)
      if macOS blocks it: System Settings > Privacy & Security > Open Anyway
 Windows: double-click play-windows.bat (keep windows-server.ps1 next to it)
 keep the window that opens running while you play
+
+SAVES:
+you can have as many as you want and name them, see the main menu
+they are kept in your browser, so another browser has its own saves
+
+MAKING MAPS:
+open MapStuff/MapImporter.xlsm and allow macros
+paint cells: the color is the type and the number says which one (see the Spawn Guide sheet)
+run the macro ExportMap on your map sheet, then refresh the game
 
 TESTS:
 needs Node.js 22 or newer, nothing else to install

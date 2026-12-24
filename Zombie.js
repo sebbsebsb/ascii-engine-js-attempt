@@ -2,14 +2,31 @@ import Entity from "./Entity.js";
 
 export default class Zombie extends Entity {
   constructor(maxHealth, loc, colMap, glob, damage, health) {
-    super(maxHealth, loc, colMap, damage, health);
-    this.glob = glob;
+    super(maxHealth, loc, colMap, glob, damage, health);
+    this.reach = 1;
+    this.investigating = null; // {loc, turnsLeft} of the last noise it heard
+  }
+  get name() {
+    return 'ZOMBIE';
+  }
+  get hearingRange() {
+    return 40; // tiles
+  }
+  get noiseMemory() {
+    return 100; // turns before it gives up looking for a noise
   }
   render() {
     switch (this.state) {
       case 'idle': return 'zz';
       case 'chasing': return '!!';
+      case 'investigating': return '??';
       default: return '??';
+    }
+  }
+  
+  hear(location) {
+    if (this.loc.distMax(location) <= this.hearingRange) {
+      this.investigating = {loc: location.clone(), turnsLeft: this.noiseMemory};
     }
   }
   
@@ -17,6 +34,7 @@ export default class Zombie extends Entity {
   decideMove() {
     if (this.glob.distAvg(this.loc) < 10) { // he sees you
       this.state = 'chasing';
+      this.investigating = null;
       switch (Math.ceil(Math.random() * 2)) {
         case 1:
           this.randomMove();
@@ -29,13 +47,26 @@ export default class Zombie extends Entity {
           console.log('default in decideMove() Zombie');
           break;
       }
+    } else if (this.investigating) { // he heard a gunshot
+      this.state = 'investigating';
+      this.investigate();
     } else {
       this.state = 'idle';
       this.randomMove();
     }
+  }
+  // walks to the noise, a random step now and then gets it around walls
+  investigate() {
+    if (Math.random() < 0.25) {
+      this.randomMove();
+    } else {
+      this.moveTowardLoc(this.investigating.loc);
+    }
     
-    
-
+    this.investigating.turnsLeft--;
+    if (this.loc.distMax(this.investigating.loc) <= 1 || this.investigating.turnsLeft < 1) {
+      this.investigating = null;
+    }
   }
   
   

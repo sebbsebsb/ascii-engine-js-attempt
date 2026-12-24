@@ -12,18 +12,27 @@ export default class CombatVisuals {
   shootEntityVisuals(entityShot = null) {
     this.smoke();
     if (entityShot) {
-      // line from player to entity
-      // the target should change with the distance tbh
-      for (let i = 1; i < this.glob.distAvg(entityShot.loc); i++) {
-        const vector = new Vector().update(this.getRandomFromLine(entityShot));
-        this.effects.set(vector.toString(), {text: this.getRandomBlock(), ticksRemaining: Math.ceil(Math.random() * 10)});
-      }
+      this.tracer(entityShot);
       // little smoke cirlce around entity
       this.smoke(5, entityShot.loc);
       this.hit();
     }
     this.bang();
     return entityShot;
+  }
+  missEntityVisuals(entity) {
+    this.smoke();
+    this.tracer(entity);
+    this.bang();
+    this.miss();
+  }
+  // line from player to entity
+  // the target should change with the distance tbh
+  tracer(entity) {
+    for (let i = 1; i < this.glob.distAvg(entity.loc); i++) {
+      const vector = new Vector().update(this.getRandomFromLine(entity));
+      this.effects.set(vector.toString(), {text: this.getRandomBlock(), ticksRemaining: Math.ceil(Math.random() * 10)});
+    }
   }
   
   
@@ -56,6 +65,24 @@ export default class CombatVisuals {
   }
   hit() {
     this.printWordsOnScreen('HIT');
+  }
+  miss() {
+    this.printWordsOnScreen('MISS');
+  }
+  jammed() {
+    this.printWordsOnScreen('JAMMED');
+  }
+  noVats() {
+    this.printWordsOnScreen('NO VATS');
+  }
+  noTargets() {
+    this.printWordsOnScreen('NO TARGETS');
+  }
+  injured() {
+    this.printWordsOnScreen('INJURED');
+  }
+  pickedUp() {
+    this.printWordsOnScreen('PICKED UP');
   }
   click() {
     this.printWordsOnScreen('CLICK');

@@ -7,35 +7,41 @@ import Toggles from "./Toggles.js";
 import Storage from "./Storage.js";
 import MapLoader from "./MapLoader.js";
 import AudioManager from "./AudioManager.js";
-import Entity from "./Entity.js";
 import EntityHandler from "./EntityHandler.js";
-import Zombie from "./Zombie.js";
 import Inventory from "./Inventory.js";
-import Mag from "./Mag.js";
-import Gun from "./Gun.js";
+import Spawner from "./Spawner.js";
+import GroundItems from "./GroundItems.js";
 import Player from "./Player.js";
 import CombatVisuals from "./CombatVisuals.js";
+import Vats from "./Vats.js";
+import LoadingScreen from "./LoadingScreen.js";
+import SaveMenus from "./SaveMenus.js";
 
 
 
 
 //////////////////////////////////////////////////GLOBAL VARS ETC
 
-const SIZE = 25; // has to be odd
-const WORLDMAPSIZE = 500; // this is only used for the populate() function
+// game view in tiles, both have to be odd. if you change them, update font-size in index.html too
+const WIDTH = 33;
+const HEIGHT = 25;
+const WORLDMAPSIZE = 500; // half the map, used to fill it with grass and to read the map files
 
-const {glob, FCglob, world, colMap, audio, effects, toggle, items, player, combatVisuals} = initCore();
+const {glob, FCglob, world, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals} = initCore();
 
-const entitiesArray = initEntities(); // array of entities
+const entitiesArray = []; // array of entities, filled from the map
+
+const itemConfig = {player, audio, toggle};
+
+const vats = new Vats(); // aiming with the sniper
 
 const {mainMenu, invArr, inventory, builder, loader} = initSecond();
 
 const {renderer, keyHandler, entityHandler} = initThird();
 
-const gunConfig = {player, audio, toggle};
-
 // storage to save and load game
-const storage = new Storage({glob, colMap, player, toggle, effects, items, entitiesArray, invArr, gunConfig});
+const storage = new Storage({glob, colMap, player, toggle, effects, items, groundItems, entitiesArray, invArr, itemConfig, WORLDMAPSIZE});
+const saveMenus = new SaveMenus({storage, toggle, mainMenu, audio});
 
 
 
@@ -43,37 +49,34 @@ const storage = new Storage({glob, colMap, player, toggle, effects, items, entit
 
 
 
-
-
-// //////////////////////////////////////////////////////KEY HANDLER
-document.addEventListener('keydown', e => keyHandler.handleKey(e.key));
 
 
 ///////////////////////////////////////////////////WORLD CREATION
 initWorld(builder);
 
-///////////////////////////////////////////////////////ITEMS INIT
-
-
-// name, invArr, type, maxBullets, bulletsLeft
-const testMag1 = new Mag(invArr, player, '9mm', 24);
-const testMag2 = new Mag(invArr, player, '9mm', 12);
-
-// name, invArr, {player, audio, toggle}, damage, range, magType, mag = null, bulletInChamber = false, equipped = false
-const testGun = new Gun(invArr, gunConfig, 10, 5, '9mm', 5, testMag2, false, true);
-
-
-
-
 ////////////////////////////////////////////////////FUNCTIONS
 
 async function initWorld(builder) {
-  builder.populate();
+  const loadingScreen = new LoadingScreen(document.getElementById('loadingScreen'));
+  await loadingScreen.show();
   
-  await loader.loadFromCSV('./MapStuff/coords.csv', WORLDMAPSIZE);
+  builder.populate();
+  builder.buildBorder();
+  
+  // walls, entities and items
+  await loader.load('./MapStuff/coords.csv', './MapStuff/spawns.csv');
+
+  await loadingScreen.hide();
 
   // draws first frame
   renderer.draw(toggle.gameState, glob);
+  
+  // keys only work once the world is ready
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey) return; // browser shortcuts like refresh
+    if (e.repeat && e.key === 'Enter') return; // holding enter would rush through the menus
+    keyHandler.handleKey(e.key);
+  });
 }
 
 function initCore() {
@@ -86,19 +89,21 @@ function initCore() {
   const combatVisuals = new CombatVisuals(glob, effects);
   const toggle = new Toggles(effects, combatVisuals, audio); // toggles like freecam and debug mode
   const items = new Map(); // items map
+  const groundItems = new GroundItems(); // items you can pick up
   
   // Character object
   const player = new Player(153, null, 140);
   
-  return {glob, FCglob, world, colMap, audio, effects, toggle, items, player, combatVisuals};
+  return {glob, FCglob, world, colMap, audio, effects, toggle, items, groundItems, player, combatVisuals};
 }
 
 function initSecond() {
   
   // main menu class construct
-  const mainMenu = new Menu('MAIN MENU', ['SAVE', 'LOAD', 'CONTROLS'], (action) => { 
-    if (action === 'SAVE') return storage.save();
-    else if (action === 'LOAD') return storage.load();
+  const mainMenu = new Menu('MAIN MENU', ['SAVE', 'LOAD', 'DELETE SAVE', 'CONTROLS'], (action) => { 
+    if (action === 'SAVE') return saveMenus.openSave();
+    else if (action === 'LOAD') return saveMenus.openLoad();
+    else if (action === 'DELETE SAVE') return saveMenus.openDelete();
     else if (action === 'CONTROLS') toggle.gameState = 'controls';
   }, audio);
   
@@ -106,7 +111,8 @@ function initSecond() {
   const inventory = new Inventory(invArr, audio); // inv object
 
   const builder = new WorldBuilder(world, colMap, WORLDMAPSIZE);
-  const loader = new MapLoader(builder);
+  const spawner = new Spawner({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig});
+  const loader = new MapLoader(builder, spawner, WORLDMAPSIZE);
 
 
   
@@ -117,47 +123,11 @@ function initSecond() {
   return {mainMenu, invArr, inventory, builder, loader};
 }
 
-function initEntities() {
-  ///////////////////////////////ENTITIES
-  
-  const entitiesArray = [];
-  
-  entitiesArray.push(new Entity(100, new Vector(3,3), colMap, 5));
-  
-  const zombiePositions = [
-    [-10, -10], [10, 10], [-50, 50], [-50, -50], 
-    [50, 50], [50, -50], [-50, 50], [50, 50], 
-    [50, -50], [-50, -50]
-  ]
-  
-  for (const [x, y] of zombiePositions) {
-    entitiesArray.push(new Zombie(10, new Vector(x, y), colMap, glob, 10));
-  }
-  
-  // const testEntity = new Entity(100, new Vector(3, 3), colMap, 5);
-  
-  // const testZombie1 = new Zombie(10, new Vector(-10,-10), colMap, glob, 10);
-  // const testZombie2 = new Zombie(10, new Vector(10,10), colMap, glob, 10);
-  // const testZombie3 = new Zombie(10, new Vector(-50,50), colMap, glob, 10);
-  // const testZombie4 = new Zombie(10, new Vector(-50,-50), colMap, glob, 10);
-  // const testZombie5 = new Zombie(10, new Vector(50,50), colMap, glob, 10);
-  // const testZombie6 = new Zombie(10, new Vector(50,-50), colMap, glob, 10);
-  // const testZombie7 = new Zombie(10, new Vector(-50,50), colMap, glob, 10);
-  // const testZombie8 = new Zombie(10, new Vector(50,50), colMap, glob, 10);
-  // const testZombie9 = new Zombie(10, new Vector(50,-50), colMap, glob, 10);
-  // const testZombie10 = new Zombie(10, new Vector(-50,-50), colMap, glob, 10);
-  
-  
-
-  
-
-  return entitiesArray;
-}
-
 function initThird() {
-  const entityHandler = new EntityHandler(entitiesArray, items, glob, player, combatVisuals);
+  const entityHandler = new EntityHandler(entitiesArray, items, glob, player, combatVisuals, colMap);
   const renderer = new Renderer({
-    SIZE, 
+    WIDTH, 
+    HEIGHT, 
     world, 
     colMap, 
     mainMenu, 
@@ -167,7 +137,9 @@ function initThird() {
     inventory,
     effects,
     items,
-    player
+    groundItems,
+    player,
+    vats
   }); // renderer
   const keyHandler = new KeyHandler({
     glob, 
@@ -181,7 +153,10 @@ function initThird() {
     inventory, 
     player,
     effects,
-    combatVisuals
+    combatVisuals,
+    groundItems,
+    vats,
+    WORLDMAPSIZE
   }); // key hander
   
   return {entityHandler, renderer, keyHandler}

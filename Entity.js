@@ -1,26 +1,39 @@
 import Vector from './Vector.js';
 
+// what all entity types have in common, see Cow.js and Zombie.js
 export default class Entity {
-  constructor(maxHealth, loc, colMap, damage, health) {
+  constructor(maxHealth, loc, colMap, glob, damage, health) {
     this.maxHealth = maxHealth;
     this.health = health ?? maxHealth;
     this.loc = loc;
     this.state = 'idle';
     this.colMap = colMap;
-    this.damage = damage
+    this.glob = glob; // where the player is
+    this.damage = damage;
+    this.reach = 0; // how many tiles away it can hurt the player
   }
   randomMove() {
     const v = Vector.getRand();
     this.loc.tryMove(v, this.colMap);
   }
   moveTowardLoc(location) {
-    this.loc.tryMove(this.loc.getDirection(location), this.colMap);
+    const {x, y} = this.loc.getDirection(location);
+    // slide along walls when the straight way is blocked
+    return this.loc.tryMove(new Vector(x, y), this.colMap)
+      || (x !== 0 && this.loc.tryMove(new Vector(x, 0), this.colMap))
+      || (y !== 0 && this.loc.tryMove(new Vector(0, y), this.colMap));
+  }
+  canReach(location) {
+    return this.loc.distMax(location) <= this.reach && !this.loc.isDiagonalBlocked(location, this.colMap);
+  }
+  // called when there is a loud noise, does nothing unless the entity type cares
+  hear(location) {}
+  // shown when aiming at it, each type has its own
+  get name() {
+    return 'UNKNOWN';
   }
   render() {
-    switch (this.state) {
-      case 'idle': return 'oo';
-      default: return '??';
-    }
+    return '??';
   }
   decideMove() {
     this.randomMove();

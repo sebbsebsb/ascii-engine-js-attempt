@@ -1,5 +1,7 @@
 import { getRand } from './utils.js';
 
+const FOOTSTEP_COOLDOWN = 200; // ms between footstep sounds, so holding a key doesn't spam them
+
 export default class AudioManager {
   constructor() {
     this.footstepSounds = [
@@ -10,6 +12,7 @@ export default class AudioManager {
       new Audio('./Sounds/footstepSound5.mp3')
     ];
     this.footstepSounds.forEach(sound => sound.volume = 0.3);
+    this.lastFootstep = -Infinity; // when the last footstep played
     
     this.gunshotSounds9mm = [
       new Audio('./Sounds/gunshotSound9mm1.mp3'),
@@ -40,6 +43,9 @@ export default class AudioManager {
     this.menuMove = new Audio('./Sounds/click5.mp3');
     this.menuMove.volume = 0.4;
     
+    this.pickup = new Audio('./Sounds/item1.wav');
+    this.pickup.volume = 0.4;
+    
   }
   
   play(soundName) {
@@ -58,12 +64,21 @@ export default class AudioManager {
         this.menuMove.play();
         break;
         
+      case 'pickup':
+        this.pickup.currentTime = 0;
+        this.pickup.play();
+        break;
+        
       default:
         console.warn(`unknown sound: ${soundName}`);
         break;
     }
   }
   playFootstep() {
+    const now = performance.now();
+    if (now - this.lastFootstep < FOOTSTEP_COOLDOWN) return;
+    this.lastFootstep = now;
+    
     const index = getRand(0, this.footstepSounds.length - 1);
     const sound = this.footstepSounds[index];
     sound.currentTime = 0;
@@ -74,6 +89,9 @@ export default class AudioManager {
       case '9mm':
         this.play9mmGunshot();
         break;
+      case '.308':
+        this.play9mmGunshot(0.6); // the same sound but deeper, until it has its own
+        break;
       
       default:
         console.warn('unknown gun type');
@@ -83,6 +101,7 @@ export default class AudioManager {
   playEject(gunType) {
     switch (gunType) {
       case '9mm':
+      case '.308': // has no sounds of its own yet
         this.play9mmEject();
         break;
       
@@ -94,6 +113,7 @@ export default class AudioManager {
   playClick(gunType) {
     switch (gunType) {
       case '9mm':
+      case '.308': // has no sounds of its own yet
         this.play9mmClick();
         break;
       
@@ -105,6 +125,7 @@ export default class AudioManager {
   playReload(gunType) {
     switch (gunType) {
       case '9mm':
+      case '.308': // has no sounds of its own yet
         this.play9mmReload();
         break;
         
@@ -113,9 +134,11 @@ export default class AudioManager {
         break;
     }
   }
-  play9mmGunshot() {
+  play9mmGunshot(speed = 1) {
     const index = getRand(0, this.gunshotSounds9mm.length - 1);
     const sound = this.gunshotSounds9mm[index];
+    sound.preservesPitch = false;
+    sound.playbackRate = speed;
     sound.currentTime = 0;
     sound.play();
   }

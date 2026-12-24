@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import Vector from '../Vector.js';
+import { createGame } from './helpers.js';
+
+// a game where the only thing around is one zombie that stands still
+function createZombie(x, y) {
+  const game = createGame();
+  game.entitiesArray.shift();
+  const [zombie] = game.entitiesArray;
+  zombie.loc.update({x, y});
+  return {...game, zombie};
+}
+
+test('zombies hurt you from every tile next to you, but no further', () => {
+  for (const [x, y, hurts] of [[0, 0, true], [1, 0, true], [-1, 1, true], [2, 0, false], [1, 2, false]]) {
+    const {entityHandler, player, zombie} = createZombie(x, y);
+    zombie.decideMove = () => {};
+    entityHandler.update();
+    assert.equal(player.health, hurts ? 140 : 150, `zombie at ${x},${y}`);
+  }
+});
+
+test('other entities still have to be on your tile', () => {
+  const {entityHandler, entitiesArray, player} = createGame();
+  const [entity] = entitiesArray;
+  entity.decideMove = () => {};
+  entity.loc.update({x: 1, y: 0});
+  entityHandler.update();
+  assert.equal(player.health, 150);
+  entity.loc.update({x: 0, y: 0});
+  entityHandler.update();
+  assert.equal(player.health, 145);
+});
+
+test('a shot is heard within 40 tiles', () => {
+  for (const [x, hears] of [[40, true], [41, false]]) {
+    const {press, zombie, gun} = createZombie(x, 0);
+    zombie.decideMove = () => {};
+    press('F');
+    assert.equal(zombie.investigating, null, 'an empty click is silent');
+    gun.bulletInChamber = true;
+    press('F');
+    assert.equal(zombie.investigating !== null, hears, `${x} tiles away`);
+  }
+});
+
+test('zombies walk to where the shot was, not to where you went', t => {
+  t.mock.method(Math, 'random', () => 0.5); // no random steps
+  const {zombie, glob, entityHandler} = createZombie(30, 0);
+  entityHandler.makeNoise(glob);
+  glob.update({x: 200, y: 200});
+  
+  zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '29,0');
+  assert.equal(zombie.render(), '??');
+  for (let i = 0; i < 28; i++) zombie.decideMove();
+  assert.equal(zombie.loc.toString(), '1,0');
+  assert.equal(zombie.investigating, null, 'stops looking when it gets there');
+});
+
+test('zombies give up on a noise they cannot reach', t => {
+  t.mock.method(Math, 'random', () => 0.5);
+  const {zombie, colMap} = createZombie(30, 0);
+  zombie.hear(new Vector(0, 0));
+  for (let x = 29; x <= 31; x++) for (let y = -1; y <= 1; y++) colMap.set(`${x},${y}`, true);
+  for (let i = 0; i < 99; i++) zombie.decideMove();
+  assert.ok(zombie.investigating);
+  zombie.decideMove();
+  assert.equal(zombie.investigating, null);
+});
+
+test('seeing you matters more than a noise', () => {
+  const {zombie} = createZombie(5, 0);
+  zombie.hear(new Vector(30, 0));
+  zombie.decideMove();
+  assert.equal(zombie.investigating, null);
+});
+
+test('entities slide along walls', () => {
+  const {zombie, colMap} = createZombie(5, 5);
+  colMap.set('4,4', true);
+  zombie.moveTowardLoc(new Vector(0, 0));
+  assert.equal(zombie.loc.toString(), '4,5');
+});
+
+test('zombies cannot walk or attack through a diagonal wall', () => {
+  for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const {zombie, colMap, glob, entityHandler, player} = createZombie(x, y);
+    colMap.set(`${x},0`, true);
+    colMap.set(`0,${y}`, true);
+    assert.ok(!zombie.moveTowardLoc(glob));
+    assert.equal(zombie.loc.toString(), `${x},${y}`);
+    zombie.decideMove = () => {};
+    entityHandler.update();
+    assert.equal(player.health, 150);
+  }
+});
+
+test('zombies can still go around a single corner and attack past it', () => {
+  const {zombie, colMap, glob} = createZombie(1, 1);
+  colMap.set('1,0', true);
+  assert.ok(zombie.canReach(glob));
+  assert.ok(zombie.moveTowardLoc(glob));
+  assert.equal(zombie.loc.toString(), '0,0');
+});

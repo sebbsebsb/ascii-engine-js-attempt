@@ -1,0 +1,122 @@
+import Vector from './Vector.js';
+import Cow from './Cow.js';
+import Zombie from './Zombie.js';
+import ToughZombie from './ToughZombie.js';
+import HunterZombie from './HunterZombie.js';
+import Mag from './Mag.js';
+import Bullets from './Bullets.js';
+import Gun from './Gun.js';
+
+// in the map spreadsheet the color of a cell is the type (entity, item or start)
+// and the number in it is one of the numbers below.
+// if you add one, also add it to the Spawn Guide sheet in MapImporter.xlsm.
+// don't reuse or change old numbers, or existing maps will change
+
+const ENTITIES = {
+  1: 'zombie',
+  2: 'cow',
+  3: 'toughZombie',
+  4: 'hunterZombie'
+};
+
+// used for both items on the ground and items the player starts with
+const ITEMS = {
+  1: {kind: 'gun', type: '9mm'},
+  2: {kind: 'gun', type: '9mm', mag: {size: 12, bullets: 12}},
+  3: {kind: 'mag', type: '9mm', size: 12, bullets: 12},
+  4: {kind: 'mag', type: '9mm', size: 12, bullets: 6},
+  5: {kind: 'mag', type: '9mm', size: 12, bullets: 0},
+  6: {kind: 'mag', type: '9mm', size: 24, bullets: 24},
+  7: {kind: 'mag', type: '9mm', size: 24, bullets: 12},
+  8: {kind: 'mag', type: '9mm', size: 24, bullets: 0},
+  9: {kind: 'bullets', type: '9mm', bullets: 5},
+  10: {kind: 'bullets', type: '9mm', bullets: 10},
+  11: {kind: 'bullets', type: '9mm', bullets: 20},
+  12: {kind: 'bullets', type: '9mm', bullets: 24},
+  13: {kind: 'gun', type: '.308', mag: {size: 5, bullets: 5}},
+  14: {kind: 'mag', type: '.308', size: 5, bullets: 5},
+  15: {kind: 'mag', type: '.308', size: 5, bullets: 0},
+  16: {kind: 'bullets', type: '.308', bullets: 10}
+};
+
+// stats of each gun, by ammo type. new ammo types also need sounds in AudioManager.js
+const GUN_STATS = {
+  '9mm': {name: 'BERETTA M9', magType: '9mm', damage: 10, range: 5, accuracy: 95, reliability: 95, hasVats: false, reloadTime: 5},
+  '.308': {name: 'REMINGTON 700', magType: '.308', damage: 50, range: 15, accuracy: 98, reliability: 98, hasVats: true, reloadTime: 8}
+};
+
+export default class Spawner {
+  constructor({glob, colMap, player, entitiesArray, groundItems, inventory, itemConfig}) {
+    this.glob = glob;
+    this.colMap = colMap;
+    this.player = player;
+    this.entitiesArray = entitiesArray;
+    this.groundItems = groundItems;
+    this.inventory = inventory;
+    this.itemConfig = itemConfig;
+  }
+  
+  // a mistake in the map skips that spawn, so the rest of the game still works
+  spawn(x, y, type, number) {
+    try {
+      const loc = new Vector(x, y);
+      switch (type) {
+        case 'entity':
+          this.entitiesArray.push(this.createEntity(number, loc));
+          break;
+        case 'item':
+          this.groundItems.place(loc, this.createItem(number));
+          break;
+        case 'start':
+          this.giveToPlayer(this.createItem(number));
+          break;
+        default:
+          throw new Error('unknown type');
+      }
+    } catch (error) {
+      console.error(`bad spawn "${type} ${number}" at ${x},${y}: ${error.message}`);
+    }
+  }
+  // the first gun is equipped
+  giveToPlayer(item) {
+    this.inventory.add(item);
+    if (item instanceof Gun && !this.player.objectEquipped) {
+      item.equipped = true;
+      this.player.equip(item);
+    }
+  }
+  createEntity(number, loc) {
+    switch (ENTITIES[number]) {
+      case 'zombie':
+        return new Zombie(10, loc, this.colMap, this.glob, 10);
+      case 'cow':
+        return new Cow(100, loc, this.colMap, this.glob, 5);
+      case 'toughZombie':
+        return new ToughZombie(20, loc, this.colMap, this.glob, 10); // 2 shots with the 9mm
+      case 'hunterZombie':
+        return new HunterZombie(20, loc, this.colMap, this.glob, 10);
+      default:
+        throw new Error('unknown entity number');
+    }
+  }
+  createItem(number) {
+    const item = ITEMS[number];
+    switch (item?.kind) {
+      case 'gun':
+        return this.createGun(item);
+      case 'mag':
+        return this.createMag(item);
+      case 'bullets':
+        return new Bullets([], this.itemConfig, item.type, item.bullets);
+      default:
+        throw new Error('unknown item number');
+    }
+  }
+  createMag({type, size, bullets}) {
+    return new Mag([], this.itemConfig, type, size, bullets);
+  }
+  createGun({type, mag}) {
+    const loadedMag = mag ? this.createMag({type, ...mag}) : null;
+    return new Gun([], this.itemConfig, GUN_STATS[type], {mag: loadedMag});
+  }
+}

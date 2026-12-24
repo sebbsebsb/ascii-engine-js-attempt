@@ -36,12 +36,32 @@ export default class Vector {
     // create new vector v which is this + dx dy coords
     const v = new Vector().update(this).add(vec);
     // check if there is no collision
-    if (!colMap.has(v.toString())) {
+    if (!colMap.has(v.toString()) && !this.isDiagonalBlocked(v, colMap)) {
       // copy v to this
       this.update(v);
       return true;
     }
     return false
+  }
+  
+  // true if v is diagonally next to this and there are walls on both sides of the step
+  isDiagonalBlocked(v, colMap) {
+    return Math.abs(this.x - v.x) === 1 && Math.abs(this.y - v.y) === 1
+      && colMap.has(`${v.x},${this.y}`) && colMap.has(`${this.x},${v.y}`);
+  }
+  
+  // true if there is a straight line to v with no walls in the way.
+  // the line can differ a little per direction, one clear way is enough
+  canSee(v, colMap) {
+    return this.isLineClear(v, colMap) || v.isLineClear(this, colMap);
+  }
+  isLineClear(v, colMap) {
+    const line = this.getLineVectors(v);
+    return line.every((point, i) => {
+      if (i === 0) return true;
+      const isWall = i < line.length - 1 && colMap.has(point.toString());
+      return !isWall && !line[i - 1].isDiagonalBlocked(point, colMap);
+    });
   }
   
   equals(vector) {
@@ -69,6 +89,10 @@ export default class Vector {
     const distance = this.distance(v);
     let result = (distance.x + distance.y) / 2;
     return result;
+  }
+  // gives the bigger of the x and y distances, so all 8 tiles around this are 1 away
+  distMax(v) {
+    return Math.max(Math.abs(this.x - v.x), Math.abs(this.y - v.y));
   }
   // returns the direction of this -> v as a vector
   getDirection(v) {

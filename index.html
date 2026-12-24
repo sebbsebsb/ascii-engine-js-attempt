@@ -13,23 +13,62 @@
     }
     *{
       font-family: "CascadiaMono-Regular";
-      font-size: 24px;
+      /* 24px, or smaller when needed to fit the game and both panels in the window */
+      font-size: min(24px, 1.6vw, 2.6vh);
     }
     body{
-      width: 100vw;
       height: 100vh;
-      display: flex;
-      align-items: center;
+      margin: 0;
+      display: grid;
+      /* a quarter of the empty space goes above the game, the rest below */
+      grid-template-rows: 1fr auto 3fr;
       justify-content: center;
       background: black;
       overflow: hidden;
       color: white;
     }
+    #screen{
+      grid-row: 2;
+      position: relative;
+    }
+    #grid{
+      margin: 0;
+    }
+    /* panels sit outside the edges so the game stays centered */
+    .panel{
+      position: absolute;
+      top: 25%;
+      margin: 0;
+    }
+    /* covers everything while the game loads, the art is 120 x 30 characters */
+    #loadingScreen{
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      display: grid;
+      place-content: center;
+      background: black;
+      font-size: min(24px, 1.4vw, 2.7vh);
+    }
+    #loadingScreen:empty{
+      display: none;
+    }
+    #leftPanel{
+      right: 100%;
+    }
+    #rightPanel{
+      left: 100%;
+    }
     
   </style>
 </head>
 <body>
-  <pre id="grid"></pre>
+  <div id="screen">
+    <pre id="leftPanel" class="panel"></pre>
+    <pre id="grid"></pre>
+    <pre id="rightPanel" class="panel"></pre>
+  </div>
+  <pre id="loadingScreen">LOADING</pre>
   <script type="module" src="index.js"></script>
 </body>
 </html>

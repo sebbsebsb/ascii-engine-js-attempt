@@ -16,7 +16,10 @@ export default class KeyHandler {
     inventory, 
     player,
     effects,
-    combatVisuals
+    combatVisuals,
+    groundItems,
+    vats,
+    WORLDMAPSIZE
   }) {
     this.glob = glob;
     this.FCglob = FCglob;
@@ -30,17 +33,24 @@ export default class KeyHandler {
     this.player = player;
     this.effects = effects;
     this.combatVisuals = combatVisuals;
+    this.groundItems = groundItems;
+    this.vats = vats;
+    this.WORLDMAPSIZE = WORLDMAPSIZE;
   }
   
   
   // i want to combine all the menus together
   
   handleKey(key) {
+    // the tilde key works as a second escape key
+    if (key === '`' || key === '~') key = 'Escape';
     
     
     
     const gameState = this.toggle.gameState;
     const wasInMainMenu = this.toggle.inMainMenu;
+    const wasFrozen = this.toggle.isFrozen;
+    let firedInVats = false;
     if (this.player.isDead && !wasInMainMenu) {
       // the main menu is the only thing that works when dead
       if (key === 'Escape') this.openMainMenu();
@@ -53,6 +63,8 @@ export default class KeyHandler {
         this.handleGameInput(key);
       }
       
+    } else if (gameState === 'vats') {
+      firedInVats = this.handleVatsInput(key);
     } else if (gameState === 'mainMenu') {
       this.toggle.pause = true;
       
@@ -72,8 +84,9 @@ export default class KeyHandler {
     // use freecam coords or use global coords depending on if freecam is on
     this.toggle.freeCam ? coords.update(this.FCglob) : coords.update(this.glob);
     
-    // the keypress that opens or closes the main menu doesn't count as a turn either
-    if (!wasInMainMenu && !this.toggle.inMainMenu && !this.player.isDead) {
+    // the keypress that opens or closes the main menu or VATS doesn't count as a turn either
+    const isTurn = firedInVats || (!wasFrozen && !this.toggle.isFrozen);
+    if (isTurn && !this.player.isDead) {
       // update entities
       this.entityHandler.update();
       // this is the only place where tick is updated
@@ -91,6 +104,15 @@ export default class KeyHandler {
   openInventory() {
     this.toggle.gameState = 'inventory';
     this.toggle.currentMenu = this.inventory.menu;
+    this.inventory.menu.message = '';
+  }
+  pickUpItem() {
+    const item = this.groundItems.take(this.glob);
+    if (!item) return;
+    
+    this.inventory.add(item);
+    this.audio.play('pickup');
+    this.combatVisuals.pickedUp();
   }
   handleFreeCamInput(key) {
     this.handleBasics(key, this.FCglob);
@@ -122,6 +144,10 @@ export default class KeyHandler {
       case 'e':
         this.openInventory();
         break;
+        
+      case 'f':
+        this.pickUpItem();
+        break;
           
       ////// FREECAM
       case 'v':
@@ -139,20 +165,18 @@ export default class KeyHandler {
   handleGun(key) {
     switch(key) {
       case 'F':
-        if (this.player.objectEquipped.fire()) {
-          if (this.entityHandler.shootNearestEntity(this.glob, this.player.objectEquipped)) {
-            for (let i = 0; i < 1000; i++) {
-              this.toggle.flash = true;
-            }
-          } 
-        } else {
-          this.combatVisuals.click();
-        }
+        this.fireGun();
+        break;
+        
+      case 'V':
+        this.openVats();
         break;
         
       case 'E':
         if (this.player.objectEquipped.eject()) {
           this.combatVisuals.eject();
+        } else {
+          this.combatVisuals.click();
         }
         break;
         
@@ -160,6 +184,62 @@ export default class KeyHandler {
         this.player.objectEquipped.reload();
         break;
     }
+  }
+  // shoots the nearest target if none is given
+  fireGun(target) {
+    const gun = this.player.objectEquipped;
+    if (gun.fire()) {
+      this.entityHandler.makeNoise(this.glob);
+      const hit = this.entityHandler.shoot(this.glob, gun, target);
+      if (hit) this.toggle.startFlash(hit.health <= 0);
+    } else if (gun.jammed) {
+      this.combatVisuals.jammed();
+    } else {
+      this.combatVisuals.click();
+    }
+  }
+  openVats() {
+    const gun = this.player.objectEquipped;
+    if (!gun.hasVats) return this.combatVisuals.noVats();
+    
+    const targets = this.entityHandler.getTargets(this.glob, gun);
+    if (!targets.length) return this.combatVisuals.noTargets();
+    
+    this.vats.start(targets);
+    this.toggle.gameState = 'vats';
+  }
+  // returns true if the trigger was pulled, that takes a turn
+  handleVatsInput(key) {
+    switch (key) {
+      case 'w':
+      case 'a':
+      case 'ArrowUp':
+      case 'ArrowLeft':
+        this.audio.play('menuMove');
+        this.vats.cycle(-1);
+        break;
+        
+      case 's':
+      case 'd':
+      case 'ArrowDown':
+      case 'ArrowRight':
+        this.audio.play('menuMove');
+        this.vats.cycle(1);
+        break;
+        
+      case 'F':
+      case 'Enter':
+      case ' ':
+        this.toggle.gameState = 'game';
+        this.fireGun(this.vats.target);
+        return true;
+        
+      case 'V':
+      case 'Escape':
+        this.toggle.gameState = 'game';
+        break;
+    }
+    return false;
   }
   handleControlsInput(key) {
     ////// CONTROLS SCREEN, only option is going back
@@ -178,28 +258,39 @@ export default class KeyHandler {
   }
   handleMenuInput(key) {
     ////// IN MENU
+    const menu = this.toggle.currentMenu;
+    // typing a name, letters like w and e shouldn't do anything else
+    if (menu.isTextField && key !== 'Escape') {
+      menu.type(key);
+      return;
+    }
     switch(key) {
       // MOVE UP IN MENU
       case 'w':
       case 'ArrowUp':
-        this.toggle.currentMenu.navigate(-1);
+        menu.navigate(-1);
         break;
               
       // MOVE DOWN IN MENU
       case 's':
       case 'ArrowDown':
-        this.toggle.currentMenu.navigate(1);
+        menu.navigate(1);
         break;
               
       // SELECT
       case 'Enter':
       case ' ':
-        this.toggle.currentMenu.select();
+        menu.select();
         break;
           
       // ESCAPE
       case 'Escape':
       case 'e':
+        if (menu.parent) {
+          menu.parent.message = '';
+          this.toggle.currentMenu = menu.parent;
+          break;
+        }
         if (this.toggle.gameState === 'inventory sub-menu') {
           this.openInventory();
         } else {
@@ -240,6 +331,11 @@ export default class KeyHandler {
         break;    
     }
   }
+  // super speed skips over walls, but not over the world border
+  tryStep(glob, step, colMap) {
+    const isInWorld = glob.clone().add(step).distMax(new Vector()) <= this.WORLDMAPSIZE;
+    return isInWorld && glob.tryMove(step, colMap);
+  }
   handleMovement(key, glob, colMap) {
     const moveSpeed = this.toggle.superSpeed ? 100 : 1;
     let moved = false;
@@ -249,25 +345,25 @@ export default class KeyHandler {
       // MOVE UP
       case 'w':
       case 'ArrowUp':
-        moved = glob.tryMove(new Vector(0, moveSpeed), colMap); 
+        moved = this.tryStep(glob, new Vector(0, moveSpeed), colMap);
         break;
           
       // MOVE LEFT
       case 'a':
       case 'ArrowLeft':
-        moved = glob.tryMove(new Vector(-moveSpeed, 0), colMap);
+        moved = this.tryStep(glob, new Vector(-moveSpeed, 0), colMap);
         break;
           
       // MOVE DOWN
       case 's':
       case 'ArrowDown':
-        moved = glob.tryMove(new Vector(0, -moveSpeed), colMap);
+        moved = this.tryStep(glob, new Vector(0, -moveSpeed), colMap);
         break;
           
       // MOVE RIGHT
       case 'd':
       case 'ArrowRight':
-        moved = glob.tryMove(new Vector(moveSpeed, 0), colMap);
+        moved = this.tryStep(glob, new Vector(moveSpeed, 0), colMap);
         break;
           
       default:

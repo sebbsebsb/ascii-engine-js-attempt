@@ -1,10 +1,11 @@
 export default class EntityHandler{
-  constructor(entitiesArray, items, glob, player, combatVisuals) {
+  constructor(entitiesArray, items, glob, player, combatVisuals, colMap) {
     this.entitiesArray = entitiesArray || [];
     this.items = items;
     this.glob = glob;
     this.player = player;
     this.combatVisuals = combatVisuals;
+    this.colMap = colMap;
   }
   // updates all entities
   update() {
@@ -16,11 +17,15 @@ export default class EntityHandler{
         this.entitiesArray.splice(i, 1);
       } else {
         this.entitiesArray[i].decideMove();
-        if(this.glob.equals(entity.loc)) {
+        if (entity.canReach(this.glob)) {
           this.player.hurt(entity.damage);
+          this.combatVisuals.injured();
         }
       }
     }
+  }
+  makeNoise(loc) {
+    this.entitiesArray.forEach(entity => entity.hear(loc));
   }
   // gets nearest entity to target
   getNearestEntity(target) {
@@ -35,25 +40,26 @@ export default class EntityHandler{
     }
     return nearest;
   }
-  // uses passed gun to shoot nearest entity, takes location
-  shootNearestEntity(glob, gun) {
-    let nearest = null;
-    let minDist = Infinity;
-    for (const entity of this.entitiesArray) {
-      const dist = glob.distAvg(entity.loc);
-      if (dist < minDist) {
-        minDist = dist;
-        nearest = entity;
-      }
-    }
-    if (minDist <= gun.range) {
-      nearest.health -= gun.damage;
-      this.combatVisuals.shootEntityVisuals(nearest);
-      console.log(nearest.health);
-      return nearest;
-    } else {
+  // everything the gun can hit from here, nearest first. walls stop bullets
+  getTargets(glob, gun) {
+    return this.entitiesArray
+      .filter(entity => entity.health > 0
+        && glob.distAvg(entity.loc) <= gun.range
+        && glob.canSee(entity.loc, this.colMap))
+      .sort((a, b) => glob.distAvg(a.loc) - glob.distAvg(b.loc));
+  }
+  // shoots the target, or the nearest one if none is given. returns the entity if it got hit
+  shoot(glob, gun, target = this.getTargets(glob, gun)[0]) {
+    if (!target) {
       this.combatVisuals.shootEntityVisuals();
       return null;
     }
+    if (!gun.isAccurateShot()) {
+      this.combatVisuals.missEntityVisuals(target);
+      return null;
+    }
+    target.hurt(gun.damage);
+    this.combatVisuals.shootEntityVisuals(target);
+    return target;
   }
 }

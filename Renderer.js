@@ -3,11 +3,13 @@ import { sym, txt } from './utils.js';
 // [key, what it does], shown on the controls screen
 const CONTROLS = [
   ['WASD / ARROWS', 'MOVE'],
-  ['SHIFT + E', 'CHAMBER A ROUND'],
+  ['SHIFT + E', 'CHAMBER / UNJAM'],
   ['SHIFT + F', 'FIRE'],
-  ['SHIFT + R', 'RELOAD (EMPTY MAG)'],
+  ['SHIFT + R', 'RELOAD'],
+  ['SHIFT + V', 'VATS (SNIPER)'],
+  ['F', 'PICK UP ITEM'],
   ['E', 'INVENTORY'],
-  ['ESC', 'MAIN MENU / BACK'],
+  ['ESC / TILDE (~)', 'MAIN MENU / BACK'],
   ['ENTER / SPACE', 'SELECT IN MENU'],
   ['V', 'FREECAM'],
   ['1', 'DEBUG MODE'],
@@ -21,7 +23,8 @@ const CONTROLS = [
 
 export default class Renderer {
   constructor({
-    SIZE, 
+    WIDTH, 
+    HEIGHT, 
     world, 
     colMap, 
     mainMenu, 
@@ -31,9 +34,12 @@ export default class Renderer {
     inventory,
     effects,
     items,
-    player
+    groundItems,
+    player,
+    vats
   }) {
-    this.SIZE = SIZE;
+    this.WIDTH = WIDTH;
+    this.HEIGHT = HEIGHT;
     this.world = world;
     this.colMap = colMap;
     this.mainMenu = mainMenu;
@@ -43,10 +49,14 @@ export default class Renderer {
     this.inventory = inventory;
     this.effects = effects;
     this.items = items;
+    this.groundItems = groundItems;
     this.player = player;
+    this.vats = vats;
   }
   
   draw(gameState = this.toggle.gameState, coords = this.glob) {
+    this.drawSidePanels(gameState);
+    
     if(this.toggle.flash) {
       this.flash();
     } else if(this.player.isDead && !this.toggle.inMainMenu) {
@@ -54,6 +64,8 @@ export default class Renderer {
     } else {
       if (gameState === 'game') {
         this.drawGame(coords);
+      } else if (gameState === 'vats') {
+        this.drawGame(this.getVatsView());
       } else if (gameState === 'controls') {
         this.drawControls(coords);
       } else {
@@ -62,17 +74,67 @@ export default class Renderer {
       }
     }
   }
+  // panels in the empty space beside the game, hidden in menus and when dead
+  drawSidePanels(gameState) {
+    const visible = this.isInWorld(gameState) && !this.player.isDead;
+    document.getElementById('leftPanel').textContent = visible ? (gameState === 'vats' ? this.vatsPanel() : this.leftPanel()).join('\n') : '';
+    document.getElementById('rightPanel').textContent = visible ? this.rightPanel().join('\n') : '';
+  }
+  // the states that show the map instead of a menu
+  isInWorld(gameState) {
+    return gameState === 'game' || gameState === 'vats';
+  }
+  // stays on the player, unless the target is too far away to be on screen
+  getVatsView() {
+    const {loc} = this.vats.target;
+    const isOnScreen = Math.abs(loc.x - this.glob.x) <= this.WIDTH / 2 && Math.abs(loc.y - this.glob.y) <= this.HEIGHT / 2;
+    return isOnScreen ? this.glob : loc;
+  }
+  // replaces the left panel while aiming, 18 characters at most
+  vatsPanel() {
+    const {target, targets, index} = this.vats;
+    return [
+      '\u2550\u2550\u2550\u2550\u2550\u2550\u2550VATS\u2550\u2550\u2550\u2550\u2550\u2550\u2550',
+      `TARGET ${index + 1}/${targets.length}`,
+      target.name,
+      `HP ${target.health}/${target.maxHealth}`,
+      `DISTANCE ${this.glob.distMax(target.loc)}`,
+      '',
+      'A/D: NEXT TARGET',
+      'SHIFT + F: FIRE',
+      'ESC: CANCEL'
+    ];
+  }
+  // add lines here to display in the left panel, 18 characters at most
+  leftPanel() {
+    const item = this.groundItems.get(this.glob);
+    return [
+      '\u2550\u2550\u2550\u2550\u2550\u2550PLAYER\u2550\u2550\u2550\u2550\u2550\u2550',
+      `HP ${this.player.health}/${this.player.maxHealth}`,
+      ...(item ? ['', 'ON THE GROUND:', item.getShortName(), 'F TO PICK UP'] : [])
+    ];
+  }
+  // add lines here to display in the right panel, 18 characters at most
+  rightPanel() {
+    const gun = this.player.objectEquipped;
+    return [
+      '\u2550\u2550\u2550\u2550\u2550\u2550WEAPON\u2550\u2550\u2550\u2550\u2550\u2550',
+      ...(gun ? gun.getInfo() : ['UNARMED'])
+    ];
+  }
   // flash screen then update
   flash() {
     let output = '';
     output += this.topHUD();
-    let n = Math.floor(this.SIZE / 2); // formula to help determine the center of the grid
-    for (let j = this.glob.y + n; j >= -1 * (n - this.glob.y); j--) { // y rows
+    // tiles on each side of the center
+    const halfWidth = Math.floor(this.WIDTH / 2);
+    const halfHeight = Math.floor(this.HEIGHT / 2);
+    for (let j = this.glob.y + halfHeight; j >= this.glob.y - halfHeight; j--) { // y rows
       
       // put stuff here to display on the left side
       output += this.leftHUD();
       
-      for (let i = this.glob.x - n; i <= n + this.glob.x; i++) { // x columns
+      for (let i = this.glob.x - halfWidth; i <= this.glob.x + halfWidth; i++) { // x columns
         const b = Math.ceil(Math.random() * 6);
         switch (b) {
           case 1:
@@ -106,23 +168,27 @@ export default class Renderer {
     }
     output += this.bottomHUD(this.glob);
     document.getElementById('grid').textContent = output;
+    
+    const flash = this.toggle.flash;
     setTimeout(() => {
-      this.toggle.flash = false;
+      flash.screens--;
+      // a newer shot may have started its own flash
+      if (this.toggle.flash === flash && flash.screens < 1) this.toggle.flash = null;
       this.draw(this.toggle.gameState, this.glob);
-    }, 20); // flash for 150ms
+    }, flash.time);
   }
   deathScreen() {
     let output = '';
     output += this.topHUD();
-    let n = Math.floor(this.SIZE / 2);
+    let n = Math.floor(this.HEIGHT / 2);
     
     for (let j = 0; j < n; j++) { // y rows
       
-      output += txt('YOU DIED RIP', ' ', this.SIZE);
+      output += txt('YOU DIED RIP', ' ', this.WIDTH);
       
     }
-    output += txt('', ' ', this.SIZE);
-    output += txt('ESC: LOAD A SAVE', ' ', this.SIZE);
+    output += txt('', ' ', this.WIDTH);
+    output += txt('ESC: LOAD A SAVE', ' ', this.WIDTH);
     
     
     
@@ -132,13 +198,15 @@ export default class Renderer {
   drawGame(coords) {
     let output = '';
     output += this.topHUD();
-    let n = Math.floor(this.SIZE / 2); // formula to help determine the center of the grid
-    for (let j = coords.y + n; j >= -1 * (n - coords.y); j--) { // y rows
+    // tiles on each side of the center
+    const halfWidth = Math.floor(this.WIDTH / 2);
+    const halfHeight = Math.floor(this.HEIGHT / 2);
+    for (let j = coords.y + halfHeight; j >= coords.y - halfHeight; j--) { // y rows
       
       // put stuff here to display on the left side
       output += this.leftHUD();
       
-      for (let i = coords.x - n; i <= n + coords.x; i++) { // x columns
+      for (let i = coords.x - halfWidth; i <= coords.x + halfWidth; i++) { // x columns
         output += this.chooseChar(i,j, coords);
       }
       
@@ -152,23 +220,23 @@ export default class Renderer {
   }
   topHUD() { // add stuff here to display above viewport
     let output = '';
-    if (this.toggle.gameState !== 'game') return output;
+    if (!this.isInWorld(this.toggle.gameState)) return output;
     
-    output += txt('HEALTH', '\u2550', this.SIZE);
+    output += txt('HEALTH', '\u2550', this.WIDTH);
     
     let input = ''
-    for (let i = 0; i < (this.player.health / this.player.maxHealth) * this.SIZE * 2; i++) {
+    for (let i = 0; i < (this.player.health / this.player.maxHealth) * this.WIDTH * 2; i++) {
       input += '\u2593';
     }
     
-    output += txt(input, '\u2591', this.SIZE);
+    output += txt(input, '\u2591', this.WIDTH);
     
     
     
     return output;
   }
   bottomHUD(coords) { // add stuff here to display below viewport
-    let output = ' ' + sym('\u2550', this.SIZE * 2) + ' \n'; // bottom bar
+    let output = ' ' + sym('\u2550', this.WIDTH * 2) + ' \n'; // bottom bar
     if (this.toggle.debug) {
       output += 'Coords:' + coords.toString(); // global coords
       output += ' tick:' + this.toggle.tick + '\n';
@@ -178,6 +246,8 @@ export default class Renderer {
       
         
       output += '\n';
+    } else {
+      output += '\n\n'; // same height as the debug info, so the game doesn't move
     }
     return output;
   }
@@ -189,12 +259,12 @@ export default class Renderer {
   }
   
   drawControls(coords) {
-    let output = txt('CONTROLS', '\u2550', this.SIZE);
+    let output = txt('CONTROLS', '\u2550', this.WIDTH);
     for (const [key, action] of CONTROLS) {
-      output += txt(key.padEnd(20) + action.padEnd(20), ' ', this.SIZE);
+      output += txt(key.padEnd(20) + action.padEnd(20), ' ', this.WIDTH);
     }
-    output += txt('', ' ', this.SIZE);
-    output += txt('BACK', '\u2550', this.SIZE);
+    output += txt('', ' ', this.WIDTH);
+    output += txt('BACK', '\u2550', this.WIDTH);
     output += this.bottomHUD(coords);
     
     document.getElementById('grid').textContent = output;
@@ -205,12 +275,12 @@ export default class Renderer {
     let output = '';
     output += this.topHUD();
     
-    output += this.toggle.currentMenu.render(this.SIZE, coords);
+    output += this.toggle.currentMenu.render(this.WIDTH, coords);
     
     // the game doesn't stop in the inventory
     if (this.toggle.gameState !== 'mainMenu') {
-      output += txt('', ' ', this.SIZE);
-      output += txt('! THE GAME IS STILL GOING ON !', ' ', this.SIZE);
+      output += txt('', ' ', this.WIDTH);
+      output += txt('! The game is still running in the background !', ' ', this.WIDTH);
     }
     
     output += this.bottomHUD(coords);
@@ -221,6 +291,11 @@ export default class Renderer {
   
   chooseChar(x, y, coords) {
     const key = `${x},${y}`;
+    
+    // render what VATS is aiming at
+    if (this.toggle.gameState === 'vats' && this.vats.target.loc.toString() === key) {
+      return '<>';
+    }
     
     // render visuals
     if (this.effects.has(key)) {
@@ -244,6 +319,11 @@ export default class Renderer {
     const entityAtCoords = this.entityHandler.entitiesArray.find(entity => entity.loc.x === x && entity.loc.y === y);
     if (entityAtCoords) {
       return entityAtCoords.render(); // Render entity
+    }
+    
+    // render items you can pick up
+    if (this.groundItems.map.has(key)) {
+      return '[]';
     }
     
     // render items

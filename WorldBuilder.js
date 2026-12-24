@@ -34,15 +34,27 @@ export default class WorldBuilder {
         }
       }
     }
+    // walls around the whole map, where the red cells are in the map spreadsheet
+    buildBorder() {
+        const edge = this.WORLDMAPSIZE + 1;
+        for (let i = -edge; i <= edge; i++) {
+            this.bd(i, edge);
+            this.bd(i, -edge);
+            this.bd(edge, i);
+            this.bd(-edge, i);
+        }
+    }
     populate() {
-        // this randomly populates periods sparsely
-        for (let i = -this.WORLDMAPSIZE; i < this.WORLDMAPSIZE; i++) {
-            for (let o = -this.WORLDMAPSIZE; o < this.WORLDMAPSIZE; o++) {
+        // this randomly populates grass and periods sparsely, walls are built over them later
+        for (let i = -this.WORLDMAPSIZE; i <= this.WORLDMAPSIZE; i++) {
+            for (let o = -this.WORLDMAPSIZE; o <= this.WORLDMAPSIZE; o++) {
                 let char = getRand(1,40);
                 if (char === 1) {
                     char = '. ';
                 } else if (char === 2) {
                     char = ' .'
+                } else if (getRand(1, 30) === 1) {
+                    char = '\u2591\u2591'; // grass
                 } else {
                     char = '  ';
                 }
