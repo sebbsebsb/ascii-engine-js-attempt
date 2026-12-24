@@ -123,7 +123,7 @@ export default class Gun extends InventoryItem{
       this.toggle.startReload(this.reloadTime, this.magType);
       return true;
     } else {
-      if (!this.mag.bulletsLeft) {
+      if (!this.mag?.bulletsLeft) { // empty or no mag
           const validMags = this.getValidMags();
         if (validMags.length) {
           this.mag = validMags[0];

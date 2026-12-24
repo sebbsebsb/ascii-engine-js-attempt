@@ -16,6 +16,11 @@ export default class Toggles {
     this.reloading = null;
   };
   
+  // the game is frozen in the main menu and its controls screen
+  get inMainMenu() {
+    return this.gameState === 'mainMenu' || this.gameState === 'controls';
+  }
+  
   toString() {
     let output = '';
     if (this.debug) output += 'DB ';

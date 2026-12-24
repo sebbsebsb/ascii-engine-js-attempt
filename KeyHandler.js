@@ -40,7 +40,11 @@ export default class KeyHandler {
     
     
     const gameState = this.toggle.gameState;
-    if (gameState === 'game') {
+    const wasInMainMenu = this.toggle.inMainMenu;
+    if (this.player.isDead && !wasInMainMenu) {
+      // the main menu is the only thing that works when dead
+      if (key === 'Escape') this.openMainMenu();
+    } else if (gameState === 'game') {
       // this.toggle.pause = false;
       
       if (this.toggle.freeCam) {
@@ -53,6 +57,8 @@ export default class KeyHandler {
       this.toggle.pause = true;
       
       this.handleMenuInput(key);
+    } else if (gameState === 'controls') {
+      this.handleControlsInput(key);
     } else if (gameState === 'inventory') {
       this.toggle.pause = false;
       
@@ -66,12 +72,25 @@ export default class KeyHandler {
     // use freecam coords or use global coords depending on if freecam is on
     this.toggle.freeCam ? coords.update(this.FCglob) : coords.update(this.glob);
     
-    // update entities
-    this.entityHandler.update();
-    // this is the only place where tick is updated
-    this.toggle.update();
+    // the keypress that opens or closes the main menu doesn't count as a turn either
+    if (!wasInMainMenu && !this.toggle.inMainMenu && !this.player.isDead) {
+      // update entities
+      this.entityHandler.update();
+      // this is the only place where tick is updated
+      this.toggle.update();
+    }
     // next frame
     this.renderer.draw(this.toggle.gameState, coords);
+  }
+  openMainMenu() {
+    this.toggle.gameState = 'mainMenu';
+    this.toggle.pause = true;
+    this.toggle.currentMenu = this.mainMenu;
+    this.mainMenu.message = '';
+  }
+  openInventory() {
+    this.toggle.gameState = 'inventory';
+    this.toggle.currentMenu = this.inventory.menu;
   }
   handleFreeCamInput(key) {
     this.handleBasics(key, this.FCglob);
@@ -97,11 +116,11 @@ export default class KeyHandler {
         
       ////// ESCAPE
       case 'Escape':
-        this.toggle.gameState = 'mainMenu';
+        this.openMainMenu();
         break;
         
       case 'e':
-        this.toggle.gameState = 'inventory';
+        this.openInventory();
         break;
           
       ////// FREECAM
@@ -142,6 +161,21 @@ export default class KeyHandler {
         break;
     }
   }
+  handleControlsInput(key) {
+    ////// CONTROLS SCREEN, only option is going back
+    switch(key) {
+      case 'Enter':
+      case ' ':
+        this.audio.play('menuSelect');
+        this.toggle.gameState = 'mainMenu';
+        break;
+        
+      case 'Escape':
+      case 'e':
+        this.toggle.gameState = 'mainMenu';
+        break;
+    }
+  }
   handleMenuInput(key) {
     ////// IN MENU
     switch(key) {
@@ -167,7 +201,7 @@ export default class KeyHandler {
       case 'Escape':
       case 'e':
         if (this.toggle.gameState === 'inventory sub-menu') {
-          this.toggle.gameState = 'inventory';
+          this.openInventory();
         } else {
           this.toggle.gameState = 'game';
         }

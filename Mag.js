@@ -5,7 +5,7 @@ export default class Mag extends InventoryItem{
     super(invArr, player);
     this.type = type;
     this.maxBullets = maxBullets;
-    this.bulletsLeft = bulletsLeft || maxBullets;
+    this.bulletsLeft = bulletsLeft ?? maxBullets;
   }
   getBullletsLeft() {
     return this.bulletsLeft;

@@ -4,6 +4,9 @@ export default class Player{
     this.objectEquipped = objectEquipped;
     this.health = health;
   }
+  get isDead() {
+    return this.health < 1;
+  }
   equip(object) {
     this.objectEquipped = object;
   }

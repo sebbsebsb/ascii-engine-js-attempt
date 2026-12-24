@@ -1,5 +1,20 @@
 import { sym, txt } from './utils.js';
 
+// [key, what it does], shown on the controls screen
+const CONTROLS = [
+  ['WASD / ARROWS', 'MOVE'],
+  ['SHIFT + E', 'CHAMBER A ROUND'],
+  ['SHIFT + F', 'FIRE'],
+  ['SHIFT + R', 'RELOAD (EMPTY MAG)'],
+  ['E', 'INVENTORY'],
+  ['ESC', 'MAIN MENU / BACK'],
+  ['ENTER / SPACE', 'SELECT IN MENU'],
+  ['V', 'FREECAM'],
+  ['1', 'DEBUG MODE'],
+  ['3', 'PAUSE'],
+  ['4', 'SUPER SPEED']
+];
+
 
 
 
@@ -34,21 +49,15 @@ export default class Renderer {
   draw(gameState = this.toggle.gameState, coords = this.glob) {
     if(this.toggle.flash) {
       this.flash();
-    } else if(this.player.health < 1) {
+    } else if(this.player.isDead && !this.toggle.inMainMenu) {
       this.deathScreen();
     } else {
       if (gameState === 'game') {
         this.drawGame(coords);
-      } else if (gameState === 'mainMenu') {
-        this.toggle.currentMenu = this.mainMenu;
-        
-        this.drawMenu(coords);
-      } else if (gameState === 'inventory sub-menu') {
-        this.drawMenu(coords);
-        // in this case the current menu is set in the inventory object
-      } else if (gameState === 'inventory') {
-        this.toggle.currentMenu = this.inventory.menu;
-        
+      } else if (gameState === 'controls') {
+        this.drawControls(coords);
+      } else {
+        // whatever opens a menu also sets toggle.currentMenu
         this.drawMenu(coords);
       }
     }
@@ -112,6 +121,8 @@ export default class Renderer {
       output += txt('YOU DIED RIP', ' ', this.SIZE);
       
     }
+    output += txt('', ' ', this.SIZE);
+    output += txt('ESC: LOAD A SAVE', ' ', this.SIZE);
     
     
     
@@ -177,12 +188,30 @@ export default class Renderer {
     return ' ';
   }
   
+  drawControls(coords) {
+    let output = txt('CONTROLS', '\u2550', this.SIZE);
+    for (const [key, action] of CONTROLS) {
+      output += txt(key.padEnd(20) + action.padEnd(20), ' ', this.SIZE);
+    }
+    output += txt('', ' ', this.SIZE);
+    output += txt('BACK', '\u2550', this.SIZE);
+    output += this.bottomHUD(coords);
+    
+    document.getElementById('grid').textContent = output;
+  }
+  
   // passing coords here for debug mode
   drawMenu(coords) {
     let output = '';
     output += this.topHUD();
     
     output += this.toggle.currentMenu.render(this.SIZE, coords);
+    
+    // the game doesn't stop in the inventory
+    if (this.toggle.gameState !== 'mainMenu') {
+      output += txt('', ' ', this.SIZE);
+      output += txt('! THE GAME IS STILL GOING ON !', ' ', this.SIZE);
+    }
     
     output += this.bottomHUD(coords);
     

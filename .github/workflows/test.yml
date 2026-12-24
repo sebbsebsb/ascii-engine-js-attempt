@@ -1,0 +1,54 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  mac-launcher:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the launcher and load the game
+        env:
+          NO_BROWSER: 1
+        run: |
+          ./play-mac.command &
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-connrefused http://localhost:8000/ | grep "ASCII Engine"
+          curl --fail --silent --head http://localhost:8000/index.js | grep -i "javascript"
+
+  windows-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the launcher and load the game
+        shell: powershell
+        env:
+          NO_BROWSER: 1
+        run: |
+          $launcher = Start-Process cmd -ArgumentList '/c play-windows.bat' -PassThru
+          $page = $null
+          foreach ($i in 1..20) {
+            try { $page = Invoke-WebRequest http://localhost:8000/ -UseBasicParsing; break } catch { Start-Sleep 1 }
+          }
+          if (-not $page -or -not $page.Content.Contains('ASCII Engine')) { throw 'the game page did not load' }
+          $script = Invoke-WebRequest http://localhost:8000/index.js -UseBasicParsing
+          if ($script.Headers['Content-Type'] -notlike 'text/javascript*') { throw 'index.js has the wrong type' }
+          $sound = Invoke-WebRequest http://localhost:8000/Sounds/click4.mp3 -UseBasicParsing
+          if ($sound.RawContentLength -ne (Get-Item Sounds/click4.mp3).Length) { throw 'sound file is incomplete' }
+          taskkill /T /F /PID $launcher.Id

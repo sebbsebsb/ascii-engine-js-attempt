@@ -3,7 +3,7 @@ import Vector from './Vector.js';
 export default class Entity {
   constructor(maxHealth, loc, colMap, damage, health) {
     this.maxHealth = maxHealth;
-    this.health = health || maxHealth;
+    this.health = health ?? maxHealth;
     this.loc = loc;
     this.state = 'idle';
     this.colMap = colMap;
@@ -26,9 +26,9 @@ export default class Entity {
     this.randomMove();
   }
   hurt(amount) {
-    health -= amount;
-    if (health <= 0) {
-      health = 0;
+    this.health -= amount;
+    if (this.health <= 0) {
+      this.health = 0;
       // entitiy is dead idk1
     }
   }

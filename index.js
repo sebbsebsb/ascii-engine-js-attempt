@@ -24,7 +24,7 @@ import CombatVisuals from "./CombatVisuals.js";
 const SIZE = 25; // has to be odd
 const WORLDMAPSIZE = 500; // this is only used for the populate() function
 
-const {glob, FCglob, world, colMap, audio, storage, effects, toggle, items, player, combatVisuals} = initCore();
+const {glob, FCglob, world, colMap, audio, effects, toggle, items, player, combatVisuals} = initCore();
 
 const entitiesArray = initEntities(); // array of entities
 
@@ -33,6 +33,9 @@ const {mainMenu, invArr, inventory, builder, loader} = initSecond();
 const {renderer, keyHandler, entityHandler} = initThird();
 
 const gunConfig = {player, audio, toggle};
+
+// storage to save and load game
+const storage = new Storage({glob, colMap, player, toggle, effects, items, entitiesArray, invArr, gunConfig});
 
 
 
@@ -75,7 +78,6 @@ async function initWorld(builder) {
 
 function initCore() {
   const glob = new Vector(); // global coords and where the player is
-  const storage = new Storage(glob); // storage to save and load game
   const FCglob = new Vector(); //freecam coords
   const world = new Map(); // world mapppp
   const colMap = new Map(); // collision mapppppppppppppppppp
@@ -88,15 +90,16 @@ function initCore() {
   // Character object
   const player = new Player(153, null, 140);
   
-  return {glob, FCglob, world, colMap, audio, storage, effects, toggle, items, player, combatVisuals};
+  return {glob, FCglob, world, colMap, audio, effects, toggle, items, player, combatVisuals};
 }
 
 function initSecond() {
   
   // main menu class construct
-  const mainMenu = new Menu('MAIN MENU', ['SAVE', 'LOAD'], (action) => { 
-    if (action === 'SAVE') storage.save();
-    else if (action === 'LOAD') storage.load();
+  const mainMenu = new Menu('MAIN MENU', ['SAVE', 'LOAD', 'CONTROLS'], (action) => { 
+    if (action === 'SAVE') return storage.save();
+    else if (action === 'LOAD') return storage.load();
+    else if (action === 'CONTROLS') toggle.gameState = 'controls';
   }, audio);
   
   const invArr = []; // inv array
