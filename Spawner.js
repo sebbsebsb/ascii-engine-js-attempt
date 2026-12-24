@@ -9,7 +9,7 @@ import Gun from './Gun.js';
 
 // in the map spreadsheet the color of a cell is the type (entity, item or start)
 // and the number in it is one of the numbers below.
-// if you add one, also add it to the Spawn Guide sheet in MapImporter.xlsm.
+// if you add one or change its stats, also update the Spawn Guide sheet in MapImporter.xlsm.
 // don't reuse or change old numbers, or existing maps will change
 
 const ENTITIES = {
