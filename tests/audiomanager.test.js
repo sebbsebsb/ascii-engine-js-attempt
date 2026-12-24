@@ -118,3 +118,18 @@ test('zombie sounds come after the shot, do not start over, and the horde wins',
   t.mock.timers.tick(1000);
   assert.deepEqual(played, [normal, horde, normal]);
 });
+
+test('picking up an item plays one of its sounds at random', async t => {
+  const played = [];
+  globalThis.Audio = class {
+    constructor(src) { this.src = src; }
+    play() { played.push(this.src); }
+  };
+  const { default: AudioManager } = await import('../AudioManager.js');
+  const audio = new AudioManager();
+  for (const roll of [0, 0.999]) {
+    t.mock.method(Math, 'random', () => roll);
+    audio.play('pickup');
+  }
+  assert.deepEqual(played, ['./Sounds/item1.mp3', './Sounds/item2.mp3']);
+});

@@ -79,8 +79,11 @@ export default class AudioManager {
     this.hordeHeard = new Audio('./Sounds/ZombieHeardthat2.mp3');
     this.hordeHeard.volume = 0.5;
     
-    this.pickup = new Audio('./Sounds/item1.mp3');
-    this.pickup.volume = 0.4;
+    this.pickupSounds = [
+      new Audio('./Sounds/item1.mp3'),
+      new Audio('./Sounds/item2.mp3')
+    ];
+    this.pickupSounds.forEach(sound => sound.volume = 0.4);
     
     this.teleport = new Audio('./Sounds/tonehi.wav');
     this.teleport.volume = 0.3;
@@ -100,8 +103,7 @@ export default class AudioManager {
         break;
         
       case 'pickup':
-        this.pickup.currentTime = 0;
-        this.pickup.play();
+        this.playPickup();
         break;
         
       case 'teleport':
@@ -113,6 +115,11 @@ export default class AudioManager {
         console.warn(`unknown sound: ${soundName}`);
         break;
     }
+  }
+  playPickup() {
+    const sound = this.pickupSounds[getRand(0, this.pickupSounds.length - 1)];
+    sound.currentTime = 0;
+    sound.play();
   }
   playFootstep(floor) {
     const now = performance.now();
